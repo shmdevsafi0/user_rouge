@@ -902,6 +902,11 @@ export default function Register() {
               <RegistrationDocumentsStep
                 values={documentFiles}
                 errors={errors}
+                guardian={{
+                  firstName: formData.guardianFirstName,
+                  lastName: formData.guardianLastName,
+                  cin: formData.guardianCin,
+                }}
                 onSelect={handleDocumentSelected}
                 onBack={() => setStep(5)}
                 onNext={handleNextStep}

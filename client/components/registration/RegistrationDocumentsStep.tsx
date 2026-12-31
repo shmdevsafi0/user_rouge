@@ -1,4 +1,5 @@
 import DocumentUploadField from "./DocumentUploadField";
+import GuardianIdCheck from "./GuardianIdCheck";
 
 export type RegistrationDocumentKey =
   | "guardianIdFrontFile"
@@ -16,6 +17,7 @@ export const REGISTRATION_DOCUMENTS: { key: RegistrationDocumentKey; label: stri
 interface RegistrationDocumentsStepProps {
   values: Record<RegistrationDocumentKey, File | null>;
   errors: Record<string, string>;
+  guardian: { firstName: string; lastName: string; cin: string };
   onSelect: (key: RegistrationDocumentKey, file: File) => void;
   onBack: () => void;
   onNext: () => void;
@@ -24,6 +26,7 @@ interface RegistrationDocumentsStepProps {
 export default function RegistrationDocumentsStep({
   values,
   errors,
+  guardian,
   onSelect,
   onBack,
   onNext,
@@ -45,6 +48,13 @@ export default function RegistrationDocumentsStep({
           onSelect={(file) => onSelect(doc.key, file)}
         />
       ))}
+
+      <GuardianIdCheck
+        file={values.guardianIdFrontFile}
+        firstName={guardian.firstName}
+        lastName={guardian.lastName}
+        cin={guardian.cin}
+      />
 
       <div className="flex gap-3 mt-6">
         <button
