@@ -25,6 +25,7 @@ import "dotenv/config";
   import { handleSendEmail, handleVerifyPin } from "./routes/email";
   import { handleRequestPasswordReset, handleResetPassword } from "./routes/passwordReset";
   import { handleUploadMedia, handleListMedia, handleDeleteMedia } from "./routes/gallery";
+  import { handleImageKitAuth } from "./routes/uploads";
   
   export function createServer() {
     const app = express();
@@ -99,6 +100,7 @@ import "dotenv/config";
   
     // Authentication routes
     app.get("/api/auth/options", handleGetRegistrationOptions);
+    app.get("/api/uploads/imagekit-auth", noStore, handleImageKitAuth);
     app.post("/api/auth/register", handleRegister);
     app.post("/api/auth/login", handleLogin);
     app.post("/api/auth/registration-pin", handleRequestRegistrationPin);

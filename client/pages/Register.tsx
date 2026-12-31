@@ -4,6 +4,12 @@ import Header from "@/components/Header";
 import PasswordInput from "@/components/PasswordInput";
 import { generateMemberId } from "../lib/memberIdGenerator";
 import { apiUrl } from "@/lib/api-config";
+import { uploadRegistrationImage } from "@/lib/imagekit-upload";
+import RegistrationDocumentsStep, {
+  REGISTRATION_DOCUMENTS,
+  type RegistrationDocumentKey,
+} from "@/components/registration/RegistrationDocumentsStep";
+import RegistrationVerificationStep from "@/components/registration/RegistrationVerificationStep";
 
 interface PatrolOption {
   id: string;
@@ -21,6 +27,8 @@ export default function Register() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [patrols, setPatrols] = useState<PatrolOption[]>([]);
   const [roles, setRoles] = useState<RoleOption[]>([]);
+  const [signatureBlob, setSignatureBlob] = useState<Blob | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const [formData, setFormData] = useState({
     firstName: "",
@@ -51,6 +59,15 @@ export default function Register() {
     // Security
     password: "",
     confirmPassword: "",
+
+    // Documents (URLs ImageKit)
+    guardianIdFrontUrl: "",
+    guardianIdBackUrl: "",
+    memberPhotoUrl: "",
+    birthCertificateUrl: "",
+
+    // Vérification e-mail
+    verificationCode: "",
   });
 
   useEffect(() => {
@@ -152,6 +169,10 @@ export default function Register() {
       newErrors.userPhone = "رقم الهاتف غير صحيح (10 أرقام تبدأ بـ 05 أو 06 أو 07 أو 08)";
     }
 
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      newErrors.email = "البريد الإلكتروني مطلوب وغير صحيح";
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -197,6 +218,38 @@ export default function Register() {
     return Object.keys(newErrors).length === 0;
   };
 
+  const handleDocumentUploaded = (key: RegistrationDocumentKey, url: string) => {
+    setFormData((prev) => ({ ...prev, [key]: url }));
+    setErrors((prev) => ({ ...prev, [key]: "" }));
+  };
+
+  const validateStep6 = () => {
+    const newErrors: Record<string, string> = {};
+
+    for (const doc of REGISTRATION_DOCUMENTS) {
+      if (!formData[doc.key]) {
+        newErrors[doc.key] = "هذه الوثيقة مطلوبة";
+      }
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const validateStep7 = () => {
+    const newErrors: Record<string, string> = {};
+
+    if (!/^\d{6}$/.test(formData.verificationCode)) {
+      newErrors.verificationCode = "أدخل الرمز المكوّن من 6 أرقام";
+    }
+    if (!signatureBlob) {
+      newErrors.signature = "توقيع الولي مطلوب";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleNextStep = () => {
     let isValid = false;
 
@@ -208,6 +261,10 @@ export default function Register() {
       isValid = validateStep3();
     } else if (step === 4) {
       isValid = validateStep4();
+    } else if (step === 5) {
+      isValid = validateStep5();
+    } else if (step === 6) {
+      isValid = validateStep6();
     }
 
     if (isValid) {
@@ -218,12 +275,17 @@ export default function Register() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Validate step 5 (password)
-    if (!validateStep5()) {
+    if (submitting || !validateStep7() || !signatureBlob) {
       return;
     }
 
+    setSubmitting(true);
     try {
+      const guardianSignatureUrl = await uploadRegistrationImage(
+        signatureBlob,
+        `guardian-signature-${Date.now()}.png`,
+      );
+
       // Register user in database
       const response = await fetch(apiUrl("/api/auth/register"), {
         method: "POST",
@@ -248,12 +310,19 @@ export default function Register() {
           home_phone: formData.homePhone,
           additional_info: formData.additionalInfo,
           password: formData.password,
+          pin: formData.verificationCode,
+          guardian_id_front_url: formData.guardianIdFrontUrl,
+          guardian_id_back_url: formData.guardianIdBackUrl,
+          member_photo_url: formData.memberPhotoUrl,
+          birth_certificate_url: formData.birthCertificateUrl,
+          guardian_signature_url: guardianSignatureUrl,
         }),
       });
 
       if (!response.ok) {
         const error = await response.json();
         alert("❌ " + (error.error || "Erreur lors de l'enregistrement"));
+        setSubmitting(false);
         return;
       }
 
@@ -281,6 +350,7 @@ export default function Register() {
     } catch (error) {
       console.error("Registration error:", error);
       alert("❌ Erreur lors de l'enregistrement");
+      setSubmitting(false);
     }
   };
 
@@ -297,12 +367,12 @@ export default function Register() {
               إنشاء حساب جديد
             </h1>
             <p className="text-gray-600 mb-4">
-              المرحلة {step} من 5
+              المرحلة {step} من 7
             </p>
             
             {/* Progress Bar */}
             <div className="flex gap-2">
-              {[1, 2, 3, 4, 5].map((s) => (
+              {[1, 2, 3, 4, 5, 6, 7].map((s) => (
                 <div
                   key={s}
                   className={`h-2 flex-1 rounded-full transition-all ${
@@ -314,7 +384,7 @@ export default function Register() {
           </div>
 
           {/* Form */}
-          <form onSubmit={step === 5 ? handleSubmit : (e) => e.preventDefault()}>
+          <form onSubmit={step === 7 ? handleSubmit : (e) => e.preventDefault()}>
             {/* Step 1: Basic Info */}
             {step === 1 && (
               <div className="bg-white rounded-lg shadow-md p-6 space-y-4 border-t-4 border-gradient-to-r from-red-600 to-purple-600">
@@ -501,7 +571,7 @@ export default function Register() {
 
                 <div>
                   <label className="block text-sm font-bold text-gray-700 mb-2">
-                    البريد الإلكتروني (اختياري)
+                    البريد الإلكتروني <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="email"
@@ -511,8 +581,13 @@ export default function Register() {
                     placeholder="example@email.com"
                     autoComplete="email"
                     dir="ltr"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600"
+                    className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600 ${
+                      errors.email ? "border-red-500" : "border-gray-300"
+                    }`}
                   />
+                  {errors.email && (
+                    <p className="text-red-500 text-sm mt-1">{errors.email}</p>
+                  )}
                 </div>
 
                 <div>
@@ -789,13 +864,45 @@ export default function Register() {
                     السابق
                   </button>
                   <button
-                    type="submit"
+                    type="button"
+                    onClick={handleNextStep}
                     className="flex-1 bg-gradient-to-l from-red-600 to-purple-600 hover:from-red-700 hover:to-purple-700 text-white font-bold py-2 rounded-lg transition-all"
                   >
-                    إنشاء الحساب
+                    التالي
                   </button>
                 </div>
               </div>
+            )}
+
+            {/* Step 6: Documents */}
+            {step === 6 && (
+              <RegistrationDocumentsStep
+                values={formData}
+                errors={errors}
+                onUploaded={handleDocumentUploaded}
+                onBack={() => setStep(5)}
+                onNext={handleNextStep}
+              />
+            )}
+
+            {/* Step 7: Email verification & guardian signature */}
+            {step === 7 && (
+              <RegistrationVerificationStep
+                email={formData.email}
+                pin={formData.verificationCode}
+                pinError={errors.verificationCode}
+                signatureError={errors.signature}
+                submitting={submitting}
+                onPinChange={(value) => {
+                  setFormData((prev) => ({ ...prev, verificationCode: value }));
+                  setErrors((prev) => ({ ...prev, verificationCode: "" }));
+                }}
+                onSignatureChange={(blob) => {
+                  setSignatureBlob(blob);
+                  setErrors((prev) => ({ ...prev, signature: "" }));
+                }}
+                onBack={() => setStep(6)}
+              />
             )}
           </form>
 

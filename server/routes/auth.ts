@@ -68,6 +68,16 @@ import { consumeRegistrationPin, issueRegistrationPin } from "./registrationPin"
   
   const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const isImageKitUrl = (value: unknown): value is string => {
+  if (typeof value !== "string") return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.hostname === "ik.imagekit.io";
+  } catch {
+    return false;
+  }
+};
+
 const EMAIL_ALREADY_USED_MESSAGE = "هذا البريد الإلكتروني مسجّل مسبقًا.";
 
 const isEmailAlreadyUsed = async (adminClient: SupabaseClient, email: string) => {
@@ -113,8 +123,13 @@ export const handleRegister: RequestHandler = async (req, res) => {
         is_high_patrol, high_patrol_role_id, additional_info, email,
         password,
         pin,
+        guardian_id_front_url,
+        guardian_id_back_url,
+        member_photo_url,
+        birth_certificate_url,
+        guardian_signature_url,
       } = req.body;
-  
+
       const normalizedFirstName = normalizeIdentifier(first_name);
       const normalizedLastName = normalizeIdentifier(last_name);
       const normalizedUserPhone = normalizeIdentifier(user_phone);
@@ -133,6 +148,17 @@ export const handleRegister: RequestHandler = async (req, res) => {
         !password
       ) {
         return res.status(400).json({ error: "Missing required fields" });
+      }
+
+      const documentUrls = [
+        guardian_id_front_url,
+        guardian_id_back_url,
+        member_photo_url,
+        birth_certificate_url,
+        guardian_signature_url,
+      ];
+      if (!documentUrls.every(isImageKitUrl)) {
+        return res.status(400).json({ error: "المستندات المطلوبة مفقودة أو غير صالحة." });
       }
   
       // Validate age (12-20 years)
@@ -197,6 +223,11 @@ export const handleRegister: RequestHandler = async (req, res) => {
         is_high_patrol: is_high_patrol || false, high_patrol_role_id: is_high_patrol ? high_patrol_role_id || null : null, additional_info,
         password: passwordHash,
         status: "pending" as const,
+        guardian_id_front_url,
+        guardian_id_back_url,
+        member_photo_url,
+        birth_certificate_url,
+        guardian_signature_url,
       });
   
       // Inscription = compte réellement créé, mais sur une table d'attente
