@@ -1,22 +1,22 @@
 import DocumentUploadField from "./DocumentUploadField";
 
 export type RegistrationDocumentKey =
-  | "guardianIdFrontUrl"
-  | "guardianIdBackUrl"
-  | "memberPhotoUrl"
-  | "birthCertificateUrl";
+  | "guardianIdFrontFile"
+  | "guardianIdBackFile"
+  | "memberPhotoFile"
+  | "birthCertificateFile";
 
-export const REGISTRATION_DOCUMENTS: { key: RegistrationDocumentKey; label: string; fileName: string }[] = [
-  { key: "guardianIdFrontUrl", label: "البطاقة الوطنية للولي - الوجه الأمامي", fileName: "guardian-id-front" },
-  { key: "guardianIdBackUrl", label: "البطاقة الوطنية للولي - الوجه الخلفي", fileName: "guardian-id-back" },
-  { key: "memberPhotoUrl", label: "صورة العضو", fileName: "member-photo" },
-  { key: "birthCertificateUrl", label: "مستخرج عقد الازدياد", fileName: "birth-certificate" },
+export const REGISTRATION_DOCUMENTS: { key: RegistrationDocumentKey; label: string }[] = [
+  { key: "guardianIdFrontFile", label: "البطاقة الوطنية للولي - الوجه الأمامي" },
+  { key: "guardianIdBackFile", label: "البطاقة الوطنية للولي - الوجه الخلفي" },
+  { key: "memberPhotoFile", label: "صورة العضو" },
+  { key: "birthCertificateFile", label: "مستخرج عقد الازدياد" },
 ];
 
 interface RegistrationDocumentsStepProps {
-  values: Record<RegistrationDocumentKey, string>;
+  values: Record<RegistrationDocumentKey, File | null>;
   errors: Record<string, string>;
-  onUploaded: (key: RegistrationDocumentKey, url: string) => void;
+  onSelect: (key: RegistrationDocumentKey, file: File) => void;
   onBack: () => void;
   onNext: () => void;
 }
@@ -24,7 +24,7 @@ interface RegistrationDocumentsStepProps {
 export default function RegistrationDocumentsStep({
   values,
   errors,
-  onUploaded,
+  onSelect,
   onBack,
   onNext,
 }: RegistrationDocumentsStepProps) {
@@ -33,17 +33,16 @@ export default function RegistrationDocumentsStep({
       <h2 className="text-xl font-bold text-gray-800 mb-4">المستندات المطلوبة</h2>
 
       <div className="bg-purple-50 p-4 rounded-lg mb-4">
-        <p className="text-sm text-gray-700">يرجى رفع جميع الوثائق التالية (إلزامي)</p>
+        <p className="text-sm text-gray-700">يرجى اختيار جميع الوثائق التالية (إلزامي). لن يتم رفعها إلا بعد التأكيد النهائي.</p>
       </div>
 
       {REGISTRATION_DOCUMENTS.map((doc) => (
         <DocumentUploadField
           key={doc.key}
           label={doc.label}
-          fileName={doc.fileName}
-          value={values[doc.key]}
+          file={values[doc.key]}
           error={errors[doc.key]}
-          onUploaded={(url) => onUploaded(doc.key, url)}
+          onSelect={(file) => onSelect(doc.key, file)}
         />
       ))}
 

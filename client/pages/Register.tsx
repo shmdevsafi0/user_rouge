@@ -28,6 +28,12 @@ export default function Register() {
   const [patrols, setPatrols] = useState<PatrolOption[]>([]);
   const [roles, setRoles] = useState<RoleOption[]>([]);
   const [signatureBlob, setSignatureBlob] = useState<Blob | null>(null);
+  const [documentFiles, setDocumentFiles] = useState<Record<RegistrationDocumentKey, File | null>>({
+    guardianIdFrontFile: null,
+    guardianIdBackFile: null,
+    memberPhotoFile: null,
+    birthCertificateFile: null,
+  });
   const [submitting, setSubmitting] = useState(false);
 
   const [formData, setFormData] = useState({
@@ -59,12 +65,6 @@ export default function Register() {
     // Security
     password: "",
     confirmPassword: "",
-
-    // Documents (URLs ImageKit)
-    guardianIdFrontUrl: "",
-    guardianIdBackUrl: "",
-    memberPhotoUrl: "",
-    birthCertificateUrl: "",
 
     // Vérification e-mail
     verificationCode: "",
@@ -218,8 +218,8 @@ export default function Register() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleDocumentUploaded = (key: RegistrationDocumentKey, url: string) => {
-    setFormData((prev) => ({ ...prev, [key]: url }));
+  const handleDocumentSelected = (key: RegistrationDocumentKey, file: File) => {
+    setDocumentFiles((prev) => ({ ...prev, [key]: file }));
     setErrors((prev) => ({ ...prev, [key]: "" }));
   };
 
@@ -227,7 +227,7 @@ export default function Register() {
     const newErrors: Record<string, string> = {};
 
     for (const doc of REGISTRATION_DOCUMENTS) {
-      if (!formData[doc.key]) {
+      if (!documentFiles[doc.key]) {
         newErrors[doc.key] = "هذه الوثيقة مطلوبة";
       }
     }
@@ -281,10 +281,27 @@ export default function Register() {
 
     setSubmitting(true);
     try {
-      const guardianSignatureUrl = await uploadRegistrationDocument(
-        signatureBlob,
-        `guardian-signature-${Date.now()}.png`,
-      );
+      const timestamp = Date.now();
+      const uploadDocument = (key: RegistrationDocumentKey, fileName: string) => {
+        const file = documentFiles[key];
+        if (!file) throw new Error("Document manquant");
+        const extension = file.name.includes(".") ? file.name.slice(file.name.lastIndexOf(".")) : "";
+        return uploadRegistrationDocument(file, `${fileName}-${timestamp}${extension}`);
+      };
+
+      const [
+        guardianIdFrontUrl,
+        guardianIdBackUrl,
+        memberPhotoUrl,
+        birthCertificateUrl,
+        guardianSignatureUrl,
+      ] = await Promise.all([
+        uploadDocument("guardianIdFrontFile", "guardian-id-front"),
+        uploadDocument("guardianIdBackFile", "guardian-id-back"),
+        uploadDocument("memberPhotoFile", "member-photo"),
+        uploadDocument("birthCertificateFile", "birth-certificate"),
+        uploadRegistrationDocument(signatureBlob, `guardian-signature-${timestamp}.png`),
+      ]);
 
       // Register user in database
       const response = await fetch(apiUrl("/api/auth/register"), {
@@ -311,10 +328,10 @@ export default function Register() {
           additional_info: formData.additionalInfo,
           password: formData.password,
           pin: formData.verificationCode,
-          guardian_id_front_url: formData.guardianIdFrontUrl,
-          guardian_id_back_url: formData.guardianIdBackUrl,
-          member_photo_url: formData.memberPhotoUrl,
-          birth_certificate_url: formData.birthCertificateUrl,
+          guardian_id_front_url: guardianIdFrontUrl,
+          guardian_id_back_url: guardianIdBackUrl,
+          member_photo_url: memberPhotoUrl,
+          birth_certificate_url: birthCertificateUrl,
           guardian_signature_url: guardianSignatureUrl,
         }),
       });
@@ -349,7 +366,7 @@ export default function Register() {
       });
     } catch (error) {
       console.error("Registration error:", error);
-      alert("❌ Erreur lors de l'enregistrement");
+      alert("❌ " + (error instanceof Error ? error.message : "Erreur lors de l'enregistrement"));
       setSubmitting(false);
     }
   };
@@ -877,9 +894,9 @@ export default function Register() {
             {/* Step 6: Documents */}
             {step === 6 && (
               <RegistrationDocumentsStep
-                values={formData}
+                values={documentFiles}
                 errors={errors}
-                onUploaded={handleDocumentUploaded}
+                onSelect={handleDocumentSelected}
                 onBack={() => setStep(5)}
                 onNext={handleNextStep}
               />
