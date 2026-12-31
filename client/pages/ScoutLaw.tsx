@@ -24,7 +24,7 @@ export default function ScoutLaw() {
             </div>
             <div>
               <p className="mb-1 text-sm font-medium text-white/80">القيم والمبادئ الكشفية</p>
-              <h1 className="text-2xl font-bold md:text-3xl">قانون الكشاف</h1>
+              <h1 className="text-2xl font-bold text-white md:text-3xl">قانون الكشاف</h1>
             </div>
           </div>
           <p className="relative z-10 mt-5 max-w-2xl leading-7 text-white/90">
