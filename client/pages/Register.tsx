@@ -10,6 +10,7 @@ import RegistrationDocumentsStep, {
   type RegistrationDocumentKey,
 } from "@/components/registration/RegistrationDocumentsStep";
 import RegistrationVerificationStep from "@/components/registration/RegistrationVerificationStep";
+import PasswordStrengthIndicator from "@/components/registration/PasswordStrengthIndicator";
 
 interface PatrolOption {
   id: string;
@@ -870,6 +871,11 @@ export default function Register() {
                       error={errors.confirmPassword}
                     />
                   </div>
+
+                  <PasswordStrengthIndicator
+                    password={formData.password}
+                    confirmPassword={formData.confirmPassword}
+                  />
                 </div>
 
                 <div className="flex gap-3 mt-6">
