@@ -21,10 +21,6 @@ export default function Register() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [patrols, setPatrols] = useState<PatrolOption[]>([]);
   const [roles, setRoles] = useState<RoleOption[]>([]);
-  const [highPatrolRoles, setHighPatrolRoles] = useState<RoleOption[]>([]);
-  const [pinCode, setPinCode] = useState("");
-  const [pinError, setPinError] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [formData, setFormData] = useState({
     firstName: "",
@@ -34,11 +30,21 @@ export default function Register() {
     patrol: "",
     role: "",
     isHighPatrol: false,
-    highPatrolRoleId: "",
+
+    // Guardian info
+    guardianFirstName: "",
+    guardianLastName: "",
+    guardianRelationship: "",
+    guardianRelationshipOther: "",
+    guardianCin: "",
 
     // Contact info
     userPhone: "",
     email: "",
+
+    fatherPhone: "",
+    motherPhone: "",
+    homePhone: "",
 
     additionalInfo: "",
 
@@ -55,21 +61,15 @@ export default function Register() {
         }
         return response.json();
       })
-      .then(({ patrols: availablePatrols, roles: availableRoles, highPatrolRoles: availableHighPatrolRoles }) => {
+      .then(({ patrols: availablePatrols, roles: availableRoles }) => {
         setPatrols(availablePatrols);
         setRoles(availableRoles);
-        setHighPatrolRoles(availableHighPatrolRoles ?? []);
       })
       .catch((error) => {
         console.error("Registration options error:", error);
         alert("❌ Impossible de charger les rôles et les patrouilles");
       });
   }, []);
-
-  const LEADER_ROLE_NAME = "رائد";
-  const isLeaderRoleId = (roleId: string) =>
-    roles.some((r) => String(r.id) === roleId && r.name === LEADER_ROLE_NAME);
-  const isLeaderRole = isLeaderRoleId(formData.role);
 
   const normalizeFieldValue = (name: string, value: string) => {
     if (name === "password" || name === "confirmPassword") return value;
@@ -82,18 +82,11 @@ export default function Register() {
     const { name, value, type } = e.target;
     const checked = type === "checkbox" ? (e.target as HTMLInputElement).checked : undefined;
 
-    setFormData((prev) => {
-      const next = {
-        ...prev,
-        [name]: type === "checkbox" ? checked : normalizeFieldValue(name, value),
-      };
-      if (name === "role" && !isLeaderRoleId(next.role)) {
-        next.isHighPatrol = false;
-        next.highPatrolRoleId = "";
-      }
-      return next;
-    });
-
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : normalizeFieldValue(name, value),
+    }));
+    
     setErrors((prev) => ({
       ...prev,
       [name]: "",
@@ -146,9 +139,6 @@ export default function Register() {
     if (!formData.role) {
       newErrors.role = "اختيار الدور مطلوب";
     }
-    if (formData.isHighPatrol && !formData.highPatrolRoleId) {
-      newErrors.highPatrolRoleId = "اختيار الدور في الدورية العليا مطلوب";
-    }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -167,6 +157,26 @@ export default function Register() {
   };
 
   const validateStep4 = () => {
+    const newErrors: Record<string, string> = {};
+
+    if (!formData.guardianFirstName.trim()) {
+      newErrors.guardianFirstName = "اسم الولي مطلوب";
+    }
+    if (!formData.guardianLastName.trim()) {
+      newErrors.guardianLastName = "لقب الولي مطلوب";
+    }
+    if (!formData.guardianRelationship) {
+      newErrors.guardianRelationship = "الصفة مطلوبة";
+    }
+    if (formData.guardianRelationship === "other" && !formData.guardianRelationshipOther.trim()) {
+      newErrors.guardianRelationshipOther = "يرجى توضيح الصفة";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const validateStep5 = () => {
     const newErrors: Record<string, string> = {};
 
     // Validate password
@@ -196,6 +206,8 @@ export default function Register() {
       isValid = validateStep2();
     } else if (step === 3) {
       isValid = validateStep3();
+    } else if (step === 4) {
+      isValid = validateStep4();
     }
 
     if (isValid) {
@@ -203,61 +215,16 @@ export default function Register() {
     }
   };
 
-  const showEmailTakenError = (message?: string) => {
-    setErrors((prev) => ({ ...prev, email: message || "هذا البريد الإلكتروني مسجّل مسبقًا." }));
-    setStep(3);
-  };
-
-  const handleSendPin = async () => {
-    if (!validateStep4()) {
-      return;
-    }
-
-    setIsSubmitting(true);
-    setPinError("");
-    try {
-      const response = await fetch(apiUrl("/api/auth/registration-pin"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: formData.email }),
-      });
-
-      if (!response.ok) {
-        const error = await response.json().catch(() => ({}));
-        if (response.status === 409) {
-          showEmailTakenError(error.error);
-          return;
-        }
-        setPinError(error.error || "تعذر إرسال رمز التحقق. حاول مرة أخرى.");
-        return;
-      }
-
-      setPinCode("");
-      setStep(5);
-    } catch (error) {
-      console.error("Registration PIN error:", error);
-      setPinError("تعذر الاتصال بالخادم. حاول مرة أخرى.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (isSubmitting) {
+    // Validate step 5 (password)
+    if (!validateStep5()) {
       return;
     }
 
-    const pin = pinCode.trim();
-    if (!/^\d{6}$/.test(pin)) {
-      setPinError("أدخل الرمز المكون من 6 أرقام");
-      return;
-    }
-
-    setIsSubmitting(true);
-    setPinError("");
     try {
+      // Register user in database
       const response = await fetch(apiUrl("/api/auth/register"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -271,20 +238,22 @@ export default function Register() {
           patrol_id: formData.patrol,
           role_id: formData.role,
           is_high_patrol: formData.isHighPatrol,
-          high_patrol_role_id: formData.isHighPatrol ? formData.highPatrolRoleId : null,
+          guardian_first_name: formData.guardianFirstName,
+          guardian_last_name: formData.guardianLastName,
+          guardian_relationship: formData.guardianRelationship,
+          guardian_relationship_other: formData.guardianRelationshipOther,
+          guardian_cin: formData.guardianCin,
+          father_phone: formData.fatherPhone,
+          mother_phone: formData.motherPhone,
+          home_phone: formData.homePhone,
           additional_info: formData.additionalInfo,
           password: formData.password,
-          pin,
         }),
       });
 
       if (!response.ok) {
-        const error = await response.json().catch(() => ({}));
-        if (response.status === 409) {
-          showEmailTakenError(error.error);
-          return;
-        }
-        setPinError(error.error || "Erreur lors de l'enregistrement");
+        const error = await response.json();
+        alert("❌ " + (error.error || "Erreur lors de l'enregistrement"));
         return;
       }
 
@@ -295,22 +264,23 @@ export default function Register() {
       // Redirect to account confirmation page with data
       navigate("/account-confirmation", {
         state: {
-          firstName: formData.firstName.trim(),
-          email: formData.email.trim(),
           userId,
           memberId,
           data: {
             ...formData,
             firstName: userData.first_name,
             lastName: userData.last_name,
+            // Le rôle doit être lisible pour le badge/QR chiffré (le chef
+            // voit un nom, pas un ID) ; la patrouille reste envoyée comme
+            // simple code (1/2/3/4), résoudre son nom sort du périmètre
+            // de cette tâche.
+            roleName: roles.find((r) => r.id === formData.role)?.name || formData.role,
           },
         },
       });
     } catch (error) {
       console.error("Registration error:", error);
-      setPinError("تعذر الاتصال بالخادم. حاول مرة أخرى.");
-    } finally {
-      setIsSubmitting(false);
+      alert("❌ Erreur lors de l'enregistrement");
     }
   };
 
@@ -498,45 +468,12 @@ export default function Register() {
                     id="isHighPatrol"
                     checked={formData.isHighPatrol}
                     onChange={handleChange}
-                    disabled={!isLeaderRole}
-                    className="w-4 h-4 cursor-pointer disabled:cursor-not-allowed"
+                    className="w-4 h-4 cursor-pointer"
                   />
-                  <label
-                    htmlFor="isHighPatrol"
-                    className={`text-sm cursor-pointer ${isLeaderRole ? "text-gray-700" : "text-gray-400"}`}
-                  >
+                  <label htmlFor="isHighPatrol" className="text-sm text-gray-700 cursor-pointer">
                     أنا عضو في الدورية العليا
                   </label>
                 </div>
-                {!isLeaderRole && (
-                  <p className="text-sm text-gray-500 -mt-2">
-                    الدورية العليا متاحة فقط لمن دوره رائد
-                  </p>
-                )}
-
-                {formData.isHighPatrol && (
-                  <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-2">
-                      الدور في الدورية العليا
-                    </label>
-                    <select
-                      name="highPatrolRoleId"
-                      value={formData.highPatrolRoleId}
-                      onChange={handleChange}
-                      className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600 ${
-                        errors.highPatrolRoleId ? "border-red-500" : "border-gray-300"
-                      }`}
-                    >
-                      <option value="">اختر الدور</option>
-                      {highPatrolRoles.map((r) => (
-                        <option key={r.id} value={r.id}>{r.name}</option>
-                      ))}
-                    </select>
-                    {errors.highPatrolRoleId && (
-                      <p className="text-red-500 text-sm mt-1">{errors.highPatrolRoleId}</p>
-                    )}
-                  </div>
-                )}
 
                 <div className="flex gap-3 mt-6">
                   <button
@@ -574,13 +511,8 @@ export default function Register() {
                     placeholder="example@email.com"
                     autoComplete="email"
                     dir="ltr"
-                    className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600 ${
-                      errors.email ? "border-red-500" : "border-gray-300"
-                    }`}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600"
                   />
-                  {errors.email && (
-                    <p className="text-red-500 text-sm mt-1">{errors.email}</p>
-                  )}
                 </div>
 
                 <div>
@@ -635,10 +567,175 @@ export default function Register() {
               </div>
             )}
 
-            {/* Step 4: Additional Info + Security */}
+            {/* Step 4: Guardian Info */}
             {step === 4 && (
               <div className="bg-white rounded-lg shadow-md p-6 space-y-4 border-t-4 border-gradient-to-r from-red-600 to-purple-600">
-                <h2 className="text-xl font-bold text-gray-800 mb-4">معلومات إضافية وأمان الحساب</h2>
+                <h2 className="text-xl font-bold text-gray-800 mb-4">معلومات الولي</h2>
+                
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2">
+                    اسم الولي
+                  </label>
+                  <input
+                    type="text"
+                    name="guardianFirstName"
+                    value={formData.guardianFirstName}
+                    onChange={handleChange}
+                    placeholder="أدخل اسم الولي"
+                    className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600 ${
+                      errors.guardianFirstName ? "border-red-500" : "border-gray-300"
+                    }`}
+                  />
+                  {errors.guardianFirstName && (
+                    <p className="text-red-500 text-sm mt-1">{errors.guardianFirstName}</p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2">
+                    لقب الولي
+                  </label>
+                  <input
+                    type="text"
+                    name="guardianLastName"
+                    value={formData.guardianLastName}
+                    onChange={handleChange}
+                    placeholder="أدخل لقب الولي"
+                    className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600 ${
+                      errors.guardianLastName ? "border-red-500" : "border-gray-300"
+                    }`}
+                  />
+                  {errors.guardianLastName && (
+                    <p className="text-red-500 text-sm mt-1">{errors.guardianLastName}</p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2">
+                    الصفة / القرابة
+                  </label>
+                  <select
+                    name="guardianRelationship"
+                    value={formData.guardianRelationship}
+                    onChange={handleChange}
+                    className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600 ${
+                      errors.guardianRelationship ? "border-red-500" : "border-gray-300"
+                    }`}
+                  >
+                    <option value="">اختر الصفة</option>
+                    <option value="father">أب</option>
+                    <option value="mother">أم</option>
+                    <option value="other">آخر</option>
+                  </select>
+                  {errors.guardianRelationship && (
+                    <p className="text-red-500 text-sm mt-1">{errors.guardianRelationship}</p>
+                  )}
+                </div>
+
+                {formData.guardianRelationship === "other" && (
+                  <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-2">
+                      توضيح الصفة
+                    </label>
+                    <input
+                      type="text"
+                      name="guardianRelationshipOther"
+                      value={formData.guardianRelationshipOther}
+                      onChange={handleChange}
+                      placeholder="مثال: عم، خالة، جد، إلخ"
+                      className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600 ${
+                        errors.guardianRelationshipOther ? "border-red-500" : "border-gray-300"
+                      }`}
+                    />
+                    {errors.guardianRelationshipOther && (
+                      <p className="text-red-500 text-sm mt-1">{errors.guardianRelationshipOther}</p>
+                    )}
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2">
+                    رقم البطاقة الوطنية
+                  </label>
+                  <input
+                    type="text"
+                    name="guardianCin"
+                    value={formData.guardianCin}
+                    onChange={handleChange}
+                    placeholder="رقم البطاقة (اختياري)"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600"
+                  />
+                </div>
+
+                <div className="flex gap-3 mt-6">
+                  <button
+                    type="button"
+                    onClick={() => setStep(3)}
+                    className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 rounded-lg transition-colors"
+                  >
+                    السابق
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNextStep}
+                    className="flex-1 bg-gradient-to-l from-red-600 to-purple-600 hover:from-red-700 hover:to-purple-700 text-white font-bold py-2 rounded-lg transition-all"
+                  >
+                    التالي
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Step 5: Additional Contact Info */}
+            {step === 5 && (
+              <div className="bg-white rounded-lg shadow-md p-6 space-y-4 border-t-4 border-gradient-to-r from-red-600 to-purple-600">
+                <h2 className="text-xl font-bold text-gray-800 mb-4">معلومات الاتصال الإضافية</h2>
+
+                <div className="bg-purple-50 p-4 rounded-lg mb-4">
+                  <p className="text-sm text-gray-700">أرقام الهواتف الإضافية (اختياري)</p>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2">
+                    هاتف الأب
+                  </label>
+                  <input
+                    type="tel"
+                    name="fatherPhone"
+                    value={formData.fatherPhone}
+                    onChange={handleChange}
+                    placeholder="+212 6xx xxx xxx"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2">
+                    هاتف الأم
+                  </label>
+                  <input
+                    type="tel"
+                    name="motherPhone"
+                    value={formData.motherPhone}
+                    onChange={handleChange}
+                    placeholder="+212 6xx xxx xxx"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2">
+                    هاتف المنزل (اختياري)
+                  </label>
+                  <input
+                    type="tel"
+                    name="homePhone"
+                    value={formData.homePhone}
+                    onChange={handleChange}
+                    placeholder="رقم هاتف ثابت"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600"
+                  />
+                </div>
 
                 <div>
                   <label className="block text-sm font-bold text-gray-700 mb-2">
@@ -654,6 +751,7 @@ export default function Register() {
                   />
                 </div>
 
+                {/* Security Section */}
                 <div className="border-t-2 border-purple-200 pt-6">
                   <h3 className="text-lg font-bold text-gray-800 mb-4">أمان الحساب</h3>
 
@@ -682,82 +780,21 @@ export default function Register() {
                   </div>
                 </div>
 
-                {pinError && <p className="text-red-600 text-sm text-center">{pinError}</p>}
-
                 <div className="flex gap-3 mt-6">
                   <button
                     type="button"
-                    onClick={() => setStep(3)}
+                    onClick={() => setStep(4)}
                     className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 rounded-lg transition-colors"
                   >
                     السابق
                   </button>
                   <button
-                    type="button"
-                    onClick={handleSendPin}
-                    disabled={isSubmitting}
-                    className="flex-1 bg-gradient-to-l from-red-600 to-purple-600 hover:from-red-700 hover:to-purple-700 text-white font-bold py-2 rounded-lg transition-all disabled:opacity-60"
-                  >
-                    التالي
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Step 5: Email PIN confirmation */}
-            {step === 5 && (
-              <div className="bg-white rounded-lg shadow-md p-6 space-y-6 border-t-4 border-gradient-to-r from-red-600 to-purple-600">
-                <div className="text-center space-y-2">
-                  <h2 className="text-xl font-bold text-gray-800">تأكيد البريد الإلكتروني</h2>
-                  <p className="text-sm text-gray-600">
-                    أرسلنا رمزا مكونا من 6 أرقام إلى{" "}
-                    <strong dir="ltr">{formData.email}</strong>. أدخله لإرسال طلب التسجيل.
-                  </p>
-                </div>
-
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  maxLength={6}
-                  value={pinCode}
-                  onChange={(e) => {
-                    setPinCode(e.target.value.replace(/\D/g, "").slice(0, 6));
-                    setPinError("");
-                  }}
-                  placeholder="000000"
-                  dir="ltr"
-                  className="w-full px-3 py-3 text-center text-2xl tracking-[0.5em] border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-600"
-                />
-
-                {pinError && <p className="text-red-600 text-sm text-center">{pinError}</p>}
-
-                <div className="flex gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setStep(4)}
-                    disabled={isSubmitting}
-                    className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 rounded-lg transition-colors disabled:opacity-60"
-                  >
-                    السابق
-                  </button>
-                  <button
                     type="submit"
-                    disabled={isSubmitting || pinCode.length !== 6}
-                    className="flex-1 bg-gradient-to-l from-red-600 to-purple-600 hover:from-red-700 hover:to-purple-700 text-white font-bold py-2 rounded-lg transition-all disabled:opacity-60"
+                    className="flex-1 bg-gradient-to-l from-red-600 to-purple-600 hover:from-red-700 hover:to-purple-700 text-white font-bold py-2 rounded-lg transition-all"
                   >
-                    إرسال الطلب
+                    إنشاء الحساب
                   </button>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={handleSendPin}
-                  disabled={isSubmitting}
-                  className="w-full text-sm text-purple-600 font-bold hover:text-purple-700 transition-colors disabled:opacity-60"
-                >
-                  إعادة إرسال الرمز
-                </button>
               </div>
             )}
           </form>
