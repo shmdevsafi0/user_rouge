@@ -400,6 +400,47 @@ export const handleRegister: RequestHandler = async (req, res) => {
     }
   };
   
+  const PROFILE_NAME_MAX_LENGTH = 100;
+  const PROFILE_NOTES_MAX_LENGTH = 1000;
+  const MOROCCAN_PHONE_PATTERN = /^(\+212|0)[0-9]{9,}$/;
+
+  const computeAge = (birthDate: string): number => {
+    const birth = new Date(birthDate);
+    const today = new Date();
+    let age = today.getFullYear() - birth.getFullYear();
+    const hasHadBirthdayThisYear =
+      today.getMonth() > birth.getMonth() ||
+      (today.getMonth() === birth.getMonth() && today.getDate() >= birth.getDate());
+    if (!hasHadBirthdayThisYear) age -= 1;
+    return age;
+  };
+
+  const readTrimmedText = (value: unknown, maxLength: number): string => {
+    if (typeof value !== "string") return "";
+    const text = value.trim();
+    return text.length <= maxLength ? text : "";
+  };
+
+  const findRegistrationByEmail = async (adminClient: SupabaseClient, email: string) => {
+    const { data, error } = await adminClient
+      .from("pending_registrations")
+      .select("id, member_photo_url, birth_certificate_url")
+      .eq("email", email)
+      .maybeSingle();
+    if (error) throw error;
+    return data;
+  };
+
+  const loadGuardian = async (adminClient: SupabaseClient, registrationId: string) => {
+    const { data, error } = await adminClient
+      .from("tuteur")
+      .select("first_name, last_name, relationship, relationship_other, cin, id_front_url, id_back_url, signature_url")
+      .eq("member_id", registrationId)
+      .maybeSingle();
+    if (error) throw error;
+    return data;
+  };
+
   /**
    * Get user profile
    * Returns logged-in user's full data (bypasses Supabase RLS via the admin
@@ -475,16 +516,118 @@ export const handleRegister: RequestHandler = async (req, res) => {
         if (!hasHadBirthdayThisYear) age -= 1;
       }
   
+      const registration = await findRegistrationByEmail(adminClient, data.email);
+      const guardian = registration ? await loadGuardian(adminClient, registration.id) : null;
+
       res.json({
         ...data,
         age,
         patrol_name: patrolName,
         role_name: roleName,
         high_patrol_role_name: highPatrolRoleName,
+        documents: {
+          member_photo_url: registration?.member_photo_url ?? null,
+          birth_certificate_url: registration?.birth_certificate_url ?? null,
+        },
+        guardian,
         password: undefined,
       });
     } catch (error) {
       console.error("Error getting profile:", error);
       res.status(500).json({ error: "Server error" });
+    }
+  };
+
+  /**
+   * Update the logged-in member's editable profile fields and guardian details.
+   * Identity fields (email, gender, patrol, role, documents) are not editable here.
+   */
+  export const handleUpdateProfile: RequestHandler = async (req, res) => {
+    try {
+      const requesterId = (req as unknown as AuthenticatedRequest).user_id;
+      const body = req.body ?? {};
+
+      const firstName = readTrimmedText(body.first_name, PROFILE_NAME_MAX_LENGTH);
+      const lastName = readTrimmedText(body.last_name, PROFILE_NAME_MAX_LENGTH);
+      const userPhone = normalizeIdentifier(body.user_phone);
+      const birthDate = typeof body.birth_date === "string" ? body.birth_date : "";
+      const additionalInfo = typeof body.additional_info === "string" ? body.additional_info.trim() : "";
+
+      if (!firstName || !lastName) {
+        return res.status(400).json({ error: "الاسم والنسب مطلوبان." });
+      }
+      if (!MOROCCAN_PHONE_PATTERN.test(userPhone)) {
+        return res.status(400).json({ error: "رقم الهاتف غير صحيح." });
+      }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate) || Number.isNaN(new Date(birthDate).getTime())) {
+        return res.status(400).json({ error: "تاريخ الميلاد غير صالح." });
+      }
+      const age = computeAge(birthDate);
+      if (age < 12 || age > 20) {
+        return res.status(400).json({ error: "يجب أن يكون العمر بين 12 و 20 سنة." });
+      }
+      if (additionalInfo.length > PROFILE_NOTES_MAX_LENGTH) {
+        return res.status(400).json({ error: "الملاحظات طويلة جدا." });
+      }
+
+      let guardianUpdate: Record<string, string | null> | null = null;
+      if (body.guardian && typeof body.guardian === "object") {
+        const guardianFirstName = readTrimmedText(body.guardian.first_name, PROFILE_NAME_MAX_LENGTH);
+        const guardianLastName = readTrimmedText(body.guardian.last_name, PROFILE_NAME_MAX_LENGTH);
+        const relationship = readTrimmedText(body.guardian.relationship, 50);
+        const relationshipOther =
+          relationship === "other" ? readTrimmedText(body.guardian.relationship_other, 100) : "";
+        const cin = readTrimmedText(body.guardian.cin, 20);
+
+        if (!guardianFirstName || !guardianLastName || !relationship || (relationship === "other" && !relationshipOther)) {
+          return res.status(400).json({ error: "بيانات الولي غير مكتملة." });
+        }
+        guardianUpdate = {
+          first_name: guardianFirstName,
+          last_name: guardianLastName,
+          relationship,
+          relationship_other: relationship === "other" ? relationshipOther : null,
+          cin: cin || null,
+        };
+      }
+
+      const adminClient = getSupabaseAdminClient();
+      const { data: updatedUser, error: updateError } = await adminClient
+        .from("users")
+        .update({
+          first_name: firstName,
+          last_name: lastName,
+          birth_date: birthDate,
+          user_phone: userPhone,
+          additional_info: additionalInfo || null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", requesterId)
+        .select("id, email")
+        .maybeSingle();
+
+      if (updateError || !updatedUser) {
+        console.error("Supabase error (profile update):", updateError);
+        return res.status(400).json({ error: "تعذر حفظ التغييرات. حاول لاحقا." });
+      }
+
+      if (guardianUpdate) {
+        const registration = await findRegistrationByEmail(adminClient, updatedUser.email);
+        if (registration) {
+          const { error: guardianError } = await adminClient
+            .from("tuteur")
+            .update(guardianUpdate)
+            .eq("member_id", registration.id);
+          if (guardianError) {
+            console.error("Supabase error (tuteur update):", guardianError);
+            return res.status(500).json({ error: "تعذر حفظ بيانات الولي. حاول لاحقا." });
+          }
+        }
+      }
+
+      return res.json({ success: true });
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      return res.status(500).json({ error: "Server error" });
     }
   };

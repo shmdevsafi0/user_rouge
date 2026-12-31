@@ -3,26 +3,14 @@ import { useAuth } from "@/context/AuthContext";
 import Layout from "@/components/Layout";
 import { authenticatedFetch } from "@/lib/api";
 import BadgeKeyFingerprint from "@/components/BadgeKeyFingerprint";
+import ProfileEditForm from "@/components/profile/ProfileEditForm";
+import ProfileDocumentLinks from "@/components/profile/ProfileDocumentLinks";
+import type { MemberProfile } from "@/components/profile/types";
 
-interface MemberProfile {
-  id: string;
-  generated_id: string;
-  first_name: string;
-  last_name: string;
-  birth_date: string;
-  age: number;
-  gender: string;
-  patrol_id: number;
-  role_id: number;
-  is_high_patrol: boolean;
-  high_patrol_role_id: number | null;
-  user_phone: string;
-  additional_info: string;
-  payment_completed: boolean;
-  documents_completed: boolean;
-  created_at: string;
-  updated_at: string;
-}
+const GUARDIAN_RELATIONSHIP_LABELS: Record<string, string> = {
+  father: "أب",
+  mother: "أم",
+};
 
 interface PatrolInfo {
   id: number;
@@ -44,6 +32,8 @@ export default function MyProfile() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [activeTab, setActiveTab] = useState<"personal" | "documents">("personal");
+  const [editing, setEditing] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -91,7 +81,7 @@ export default function MyProfile() {
     return () => {
       cancelled = true;
     };
-  }, [user]);
+  }, [user, reloadKey]);
 
   if (loading) {
     return (
@@ -147,7 +137,27 @@ export default function MyProfile() {
       </div>
 
       {/* Personal Info Tab */}
-      {activeTab === "personal" && (
+      {activeTab === "personal" && editing && (
+        <ProfileEditForm
+          profile={profile}
+          onSaved={() => {
+            setEditing(false);
+            setReloadKey((key) => key + 1);
+          }}
+          onCancel={() => setEditing(false)}
+        />
+      )}
+
+      {activeTab === "personal" && !editing && (
+        <>
+        <div className="flex justify-end mb-4">
+          <button
+            onClick={() => setEditing(true)}
+            className="px-4 py-2 rounded-lg bg-purple-600 text-white font-bold hover:bg-purple-700"
+          >
+            تعديل المعلومات
+          </button>
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Carte: Infos Basiques */}
           <div className="bg-white rounded-lg shadow-md p-6 border-r-4 border-purple-600">
@@ -232,14 +242,56 @@ export default function MyProfile() {
                   {profile.user_phone}
                 </p>
               </div>
+              <div>
+                <p className="text-xs text-gray-500 uppercase">البريد الإلكتروني</p>
+                <p className="text-lg font-semibold" dir="ltr">{profile.email}</p>
+              </div>
+              {profile.additional_info && (
+                <div>
+                  <p className="text-xs text-gray-500 uppercase">ملاحظات</p>
+                  <p className="text-lg font-semibold whitespace-pre-line">{profile.additional_info}</p>
+                </div>
+              )}
             </div>
           </div>
+
+          {profile.guardian && (
+            <div className="bg-white rounded-lg shadow-md p-6 border-r-4 border-amber-600">
+              <h3 className="text-lg font-bold text-gray-800 mb-4 pb-2 border-b border-amber-200">
+                الولي
+              </h3>
+              <div className="space-y-3">
+                <div>
+                  <p className="text-xs text-gray-500 uppercase">الاسم</p>
+                  <p className="text-lg font-semibold">
+                    {profile.guardian.first_name} {profile.guardian.last_name}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500 uppercase">الصفة</p>
+                  <p className="text-lg font-semibold">
+                    {GUARDIAN_RELATIONSHIP_LABELS[profile.guardian.relationship] ??
+                      profile.guardian.relationship_other ??
+                      profile.guardian.relationship}
+                  </p>
+                </div>
+                {profile.guardian.cin && (
+                  <div>
+                    <p className="text-xs text-gray-500 uppercase">رقم البطاقة الوطنية</p>
+                    <p className="text-lg font-semibold" dir="ltr">{profile.guardian.cin}</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         </div>
+        </>
       )}
 
       {/* Documents Tab */}
       {activeTab === "documents" && (
         <div className="space-y-4">
+          <ProfileDocumentLinks profile={profile} />
           <BadgeKeyFingerprint />
         </div>
       )}
