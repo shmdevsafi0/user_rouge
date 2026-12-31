@@ -123,6 +123,11 @@ export const handleRegister: RequestHandler = async (req, res) => {
         is_high_patrol, high_patrol_role_id, additional_info, email,
         password,
         pin,
+        guardian_first_name,
+        guardian_last_name,
+        guardian_relationship,
+        guardian_relationship_other,
+        guardian_cin,
         guardian_id_front_url,
         guardian_id_back_url,
         member_photo_url,
@@ -134,6 +139,9 @@ export const handleRegister: RequestHandler = async (req, res) => {
       const normalizedLastName = normalizeIdentifier(last_name);
       const normalizedUserPhone = normalizeIdentifier(user_phone);
       const normalizedEmail = normalizeIdentifier(email);
+      const normalizedGuardianFirstName = typeof guardian_first_name === "string" ? guardian_first_name.trim() : "";
+      const normalizedGuardianLastName = typeof guardian_last_name === "string" ? guardian_last_name.trim() : "";
+      const normalizedGuardianRelationship = typeof guardian_relationship === "string" ? guardian_relationship.trim() : "";
   
       // Validate required fields
       if (
@@ -150,12 +158,16 @@ export const handleRegister: RequestHandler = async (req, res) => {
         return res.status(400).json({ error: "Missing required fields" });
       }
 
+      if (!normalizedGuardianFirstName || !normalizedGuardianLastName || !normalizedGuardianRelationship) {
+        return res.status(400).json({ error: "بيانات الولي مفقودة." });
+      }
+
       const documentUrls = [
         guardian_id_front_url,
         guardian_id_back_url,
+        guardian_signature_url,
         member_photo_url,
         birth_certificate_url,
-        guardian_signature_url,
       ];
       if (!documentUrls.every(isImageKitUrl)) {
         return res.status(400).json({ error: "المستندات المطلوبة مفقودة أو غير صالحة." });
@@ -223,11 +235,8 @@ export const handleRegister: RequestHandler = async (req, res) => {
         is_high_patrol: is_high_patrol || false, high_patrol_role_id: is_high_patrol ? high_patrol_role_id || null : null, additional_info,
         password: passwordHash,
         status: "pending" as const,
-        guardian_id_front_url,
-        guardian_id_back_url,
         member_photo_url,
         birth_certificate_url,
-        guardian_signature_url,
       });
   
       // Inscription = compte réellement créé, mais sur une table d'attente
@@ -258,6 +267,24 @@ export const handleRegister: RequestHandler = async (req, res) => {
         return res
           .status(400)
           .json({ error: error.message || "Registration failed" });
+      }
+
+      const { error: guardianError } = await adminClient.from("tuteur").insert({
+        member_id: data.id,
+        age_category: 3,
+        first_name: normalizedGuardianFirstName,
+        last_name: normalizedGuardianLastName,
+        relationship: normalizedGuardianRelationship,
+        relationship_other: normalizedGuardianRelationship === "other" ? guardian_relationship_other || null : null,
+        cin: typeof guardian_cin === "string" && guardian_cin.trim() ? guardian_cin.trim() : null,
+        id_front_url: guardian_id_front_url,
+        id_back_url: guardian_id_back_url,
+        signature_url: guardian_signature_url,
+      });
+      if (guardianError) {
+        console.error("Supabase error (tuteur):", guardianError);
+        await adminClient.from("pending_registrations").delete().eq("id", data.id);
+        return res.status(500).json({ error: "تعذر حفظ بيانات الولي. حاول لاحقا." });
       }
   
       // Notifie les chefs par e-mail qu'une nouvelle demande attend leur

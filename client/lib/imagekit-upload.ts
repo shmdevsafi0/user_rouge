@@ -1,8 +1,8 @@
 import { apiUrl } from "@/lib/api-config";
 
 const IMAGEKIT_UPLOAD_URL = "https://upload.imagekit.io/api/v1/files/upload";
-export const REGISTRATION_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
-export const REGISTRATION_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+export const REGISTRATION_DOCUMENT_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
+export const REGISTRATION_DOCUMENT_MAX_BYTES = 5 * 1024 * 1024;
 
 interface UploadAuth {
   token: string;
@@ -16,7 +16,7 @@ async function fetchUploadAuth(): Promise<UploadAuth> {
   return response.json();
 }
 
-export async function uploadRegistrationImage(file: Blob, fileName: string): Promise<string> {
+export async function uploadRegistrationDocument(file: Blob, fileName: string): Promise<string> {
   const auth = await fetchUploadAuth();
 
   const form = new FormData();

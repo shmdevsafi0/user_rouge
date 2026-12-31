@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { REGISTRATION_IMAGE_MAX_BYTES, REGISTRATION_IMAGE_TYPES, uploadRegistrationImage } from "@/lib/imagekit-upload";
+import { REGISTRATION_DOCUMENT_MAX_BYTES, REGISTRATION_DOCUMENT_TYPES, uploadRegistrationDocument } from "@/lib/imagekit-upload";
 
 interface DocumentUploadFieldProps {
   label: string;
@@ -25,11 +25,11 @@ export default function DocumentUploadField({ label, fileName, value, onUploaded
     e.target.value = "";
     if (!file) return;
 
-    if (!REGISTRATION_IMAGE_TYPES.includes(file.type)) {
-      setLocalError("يجب أن يكون الملف بصيغة JPG أو PNG أو WEBP.");
+    if (!REGISTRATION_DOCUMENT_TYPES.includes(file.type)) {
+      setLocalError("يجب أن يكون الملف بصيغة JPG أو PNG أو WEBP أو PDF.");
       return;
     }
-    if (file.size > REGISTRATION_IMAGE_MAX_BYTES) {
+    if (file.size > REGISTRATION_DOCUMENT_MAX_BYTES) {
       setLocalError("حجم الملف يجب ألا يتجاوز 5 ميغابايت.");
       return;
     }
@@ -37,8 +37,9 @@ export default function DocumentUploadField({ label, fileName, value, onUploaded
     setLocalError("");
     setUploading(true);
     try {
-      const url = await uploadRegistrationImage(file, `${fileName}-${Date.now()}`);
-      setPreviewUrl(URL.createObjectURL(file));
+      const extension = file.name.includes(".") ? file.name.slice(file.name.lastIndexOf(".")) : "";
+      const url = await uploadRegistrationDocument(file, `${fileName}-${Date.now()}${extension}`);
+      setPreviewUrl(file.type.startsWith("image/") ? URL.createObjectURL(file) : "");
       onUploaded(url);
     } catch (uploadError) {
       setLocalError(uploadError instanceof Error ? uploadError.message : "تعذر رفع الملف.");
@@ -63,10 +64,10 @@ export default function DocumentUploadField({ label, fileName, value, onUploaded
           <img src={previewUrl} alt={label} className="max-h-40 rounded object-contain" />
         )}
         <span className="text-sm text-gray-700">
-          {uploading ? "جارٍ الرفع..." : value ? "تم رفع الملف، اضغط لتغييره" : "اضغط لاختيار صورة"}
+          {uploading ? "جارٍ الرفع..." : value ? "تم رفع الملف، اضغط لتغييره" : "اضغط لاختيار ملف"}
         </span>
-        <span className="text-xs text-gray-500">JPG، PNG، WEBP - حتى 5 ميغابايت</span>
-        <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={handleFileChange} />
+        <span className="text-xs text-gray-500">JPG، PNG، WEBP، PDF - حتى 5 ميغابايت</span>
+        <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="hidden" onChange={handleFileChange} />
       </label>
       {message && <p className="text-red-500 text-sm mt-1">{message}</p>}
     </div>

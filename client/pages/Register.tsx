@@ -4,7 +4,7 @@ import Header from "@/components/Header";
 import PasswordInput from "@/components/PasswordInput";
 import { generateMemberId } from "../lib/memberIdGenerator";
 import { apiUrl } from "@/lib/api-config";
-import { uploadRegistrationImage } from "@/lib/imagekit-upload";
+import { uploadRegistrationDocument } from "@/lib/imagekit-upload";
 import RegistrationDocumentsStep, {
   REGISTRATION_DOCUMENTS,
   type RegistrationDocumentKey,
@@ -281,7 +281,7 @@ export default function Register() {
 
     setSubmitting(true);
     try {
-      const guardianSignatureUrl = await uploadRegistrationImage(
+      const guardianSignatureUrl = await uploadRegistrationDocument(
         signatureBlob,
         `guardian-signature-${Date.now()}.png`,
       );
