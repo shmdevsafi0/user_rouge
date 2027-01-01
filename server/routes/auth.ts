@@ -31,7 +31,7 @@ import { ADHESION_MEMBER_TYPE, TABLES } from "../config/tables";
   }
   
   function generateMemberId(gender: unknown): string {
-    const prefix = typeof gender === "string" && gender.toLowerCase() === "female" ? "F" : "E";
+    const prefix = typeof gender === "string" && gender.toLowerCase() === "female" ? "D" : "C";
     return `${prefix}${randomInt(1000, 10000)}`;
   }
   
