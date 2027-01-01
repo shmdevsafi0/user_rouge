@@ -76,7 +76,7 @@ export default function IdeasBox() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-purple-50" dir="rtl">
+    <div className="min-h-screen bg-white" dir="rtl">
       <Header />
 
       <main className="max-w-4xl mx-auto px-4 py-12">

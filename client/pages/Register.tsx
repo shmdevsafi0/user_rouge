@@ -317,7 +317,7 @@ export default function Register() {
   const age = calculateAge(formData.birthDate);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-cream" dir="rtl">
+    <div className="min-h-screen bg-white" dir="rtl">
       <Header />
       <div className="py-8 px-4">
         <div className="max-w-2xl mx-auto">

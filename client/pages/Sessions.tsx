@@ -56,7 +56,7 @@ export default function Sessions() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white via-blue-50 to-purple-50 flex flex-col" dir="rtl">
+    <div className="min-h-screen bg-white flex flex-col" dir="rtl">
       <Header />
 
       {/* Page Header */}

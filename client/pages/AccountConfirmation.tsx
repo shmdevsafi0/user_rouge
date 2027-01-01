@@ -21,7 +21,7 @@ export default function AccountConfirmation() {
   }, [countdown]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center px-4">
+    <div className="min-h-screen bg-white flex items-center justify-center px-4">
       <div className="bg-white rounded-2xl shadow-lg max-w-md w-full p-8 text-center space-y-6">
 
         <div className="flex justify-center">

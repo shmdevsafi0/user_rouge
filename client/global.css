@@ -12,11 +12,11 @@ html {
 @layer base {
   /**
    * Scout Theme - Scoutisme Hassania Safi
-   * Colors: Red #8B0000, Purple #5A189A, Cream #F8F1E9
+   * Colors: Red #8B0000, Purple #5A189A, Background #FFFFFF
    * All colors expressed as HSL values for Tailwind
   */
   :root {
-    --background: 25 61% 94%;
+    --background: 0 0% 100%;
     --foreground: 0 0% 20%;
 
     --card: 0 0% 100%;
@@ -46,7 +46,7 @@ html {
 
     --radius: 0.5rem;
 
-    --sidebar-background: 25 61% 94%;
+    --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 0 0% 20%;
     --sidebar-primary: 273 73% 35%;
     --sidebar-primary-foreground: 0 0% 100%;
@@ -57,7 +57,7 @@ html {
 
     --scout-red: 0 100% 27%;
     --scout-purple: 273 73% 35%;
-    --scout-cream: 25 61% 94%;
+    --scout-cream: 0 0% 100%;
   }
 
   .dark {
