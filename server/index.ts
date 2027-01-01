@@ -7,6 +7,7 @@ import "dotenv/config";
     handleLogin,
     handleRequestRegistrationPin,
     handleGetProfile,
+    handleGetMembershipStatus,
     handleGetRegistrationOptions,
   } from "./routes/auth";
   import { handleConfirmPin, handleGetAttendance, handleVerifyQr } from "./routes/attendance";
@@ -103,6 +104,7 @@ import "dotenv/config";
     app.post("/api/auth/login", handleLogin);
     app.post("/api/auth/registration-pin", handleRequestRegistrationPin);
     app.get("/api/auth/profile", requireAuth, noStore, handleGetProfile);
+    app.get("/api/membership/status", requireAuth, noStore, handleGetMembershipStatus);
     app.post("/api/auth/request-password-reset", handleRequestPasswordReset);
     app.post("/api/auth/reset-password", handleResetPassword);
   

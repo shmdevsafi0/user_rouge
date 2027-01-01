@@ -342,6 +342,32 @@ export const handleRegister: RequestHandler = async (req, res) => {
     }
   };
   
+  export const handleGetMembershipStatus: RequestHandler = async (req, res) => {
+    try {
+      const requesterId = (req as unknown as AuthenticatedRequest).user_id;
+      const adminClient = getSupabaseAdminClient();
+
+      const { data, error } = await adminClient
+        .from("adhesions")
+        .select("paiement_effectue, papiers_fournis")
+        .eq("member_type", "users")
+        .eq("member_id", requesterId)
+        .maybeSingle();
+
+      if (error) {
+        return res.status(500).json({ error: "Server error" });
+      }
+
+      res.json({
+        payment_completed: !!data?.paiement_effectue,
+        documents_completed: !!data?.papiers_fournis,
+      });
+    } catch (error) {
+      console.error("Error getting membership status:", error);
+      res.status(500).json({ error: "Server error" });
+    }
+  };
+
   /**
    * Get user profile
    * Returns logged-in user's full data (bypasses Supabase RLS via the admin

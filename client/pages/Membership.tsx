@@ -31,14 +31,13 @@ export default function Membership() {
 
 
     const load = async () => {
-      const generatedId = user?.generated_id;
-      if (!user?.id && !generatedId) {
+      if (!user?.id) {
         setError("Utilisateur non authentifié");
         setLoading(false);
         return;
       }
       try {
-        const response = await authenticatedFetch(`/api/auth/profile?generated_id=${encodeURIComponent(generatedId!)}`);
+        const response = await authenticatedFetch("/api/membership/status");
         const data = await response.json().catch(() => null);
 
         if (!response.ok || !data) {
