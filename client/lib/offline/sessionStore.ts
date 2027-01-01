@@ -3,10 +3,14 @@ import { Capacitor } from "@capacitor/core";
   import type { User } from "@/context/AuthContext";
   
   const SESSION_KEY = "shm_member_session_v1";
-  
+  // sessionStorage lives only as long as the tab/WebView process, so its
+  // absence on startup means the app was closed since the login.
+  const ACTIVE_SESSION_MARKER = "shm_session_active";
+
   export interface StoredSession {
     user: User;
     loginAt: string;
+    remember?: boolean;
   }
   
   const isNative = Capacitor.isNativePlatform();
@@ -42,12 +46,13 @@ import { Capacitor } from "@capacitor/core";
     localStorage.removeItem(key);
   }
   
-  export function buildSession(user: User): StoredSession {
-    return { user, loginAt: new Date().toISOString() };
+  export function buildSession(user: User, remember: boolean): StoredSession {
+    return { user, loginAt: new Date().toISOString(), remember };
   }
-  
+
   export async function saveSession(session: StoredSession): Promise<void> {
     try {
+      sessionStorage.setItem(ACTIVE_SESSION_MARKER, "1");
       await storageSet(SESSION_KEY, JSON.stringify(session));
       if (session.user.token) await storageSet("authToken", session.user.token);
       await storageSet("user_generated_id", session.user.generated_id);
@@ -62,7 +67,11 @@ import { Capacitor } from "@capacitor/core";
       if (!raw) return null;
       const parsed = JSON.parse(raw) as StoredSession;
       if (!parsed?.user) return null;
-      return { user: parsed.user, loginAt: parsed.loginAt || new Date().toISOString() };
+      if (parsed.remember === false && sessionStorage.getItem(ACTIVE_SESSION_MARKER) !== "1") {
+        await clearSession();
+        return null;
+      }
+      return { user: parsed.user, loginAt: parsed.loginAt || new Date().toISOString(), remember: parsed.remember };
     } catch {
       return null;
     }

@@ -14,6 +14,7 @@ export default function Login() {
     generated_id: "",
     password: "",
   });
+  const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -59,7 +60,7 @@ export default function Login() {
       const userData = await response.json();
 
       // Update auth context with user data
-      setAuthUser(userData);
+      setAuthUser(userData, rememberMe);
 
       navigate("/dashboard");
     } catch (err) {
@@ -146,6 +147,16 @@ export default function Login() {
                 label="كلمة المرور"
                 placeholder="أدخل كلمة المرور"
               />
+
+              <label className="flex items-center gap-2 text-sm font-bold text-gray-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  className="h-4 w-4 accent-scout-purple"
+                />
+                البقاء متصلا
+              </label>
 
               <button
                 type="submit"

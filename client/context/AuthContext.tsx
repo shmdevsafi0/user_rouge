@@ -1,4 +1,4 @@
- import { createContext, useContext, useState, useEffect, useCallback, useMemo } from "react";
+import { createContext, useContext, useState, useEffect, useCallback, useMemo } from "react";
   import { apiUrl } from "@/lib/api-config";
   import {
     buildSession,
@@ -35,7 +35,7 @@
     sessionValidity: SessionValidity;
     login: (firstName: string, lastName: string, generatedId: string, password: string) => Promise<void>;
     logout: () => Promise<{ hadPendingSync: boolean }>;
-    setAuthUser: (user: User) => void;
+    setAuthUser: (user: User, remember: boolean) => void;
     /** Call when the server responds 401 to a live API call while a local session exists. */
     handleAuthExpiredFromServer: () => void;
     /** Kept for compatibility with existing navigation tracking. */
@@ -86,7 +86,7 @@
         }
   
         const userData = (await response.json()) as User;
-        const newSession = buildSession(userData);
+        const newSession = buildSession(userData, true);
         await saveSession(newSession);
         setSession(newSession);
         setSessionExpired(false);
@@ -102,8 +102,8 @@
       return { hadPendingSync };
     }, []);
   
-    const setAuthUser = useCallback((userData: User) => {
-      const newSession = buildSession(userData);
+    const setAuthUser = useCallback((userData: User, remember: boolean) => {
+      const newSession = buildSession(userData, remember);
       saveSession(newSession);
       setSession(newSession);
       setSessionExpired(false);
@@ -153,13 +153,3 @@
     }
     return context;
   }
-
-
-
-
-
-
-
-
-
-
