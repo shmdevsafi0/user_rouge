@@ -136,7 +136,7 @@ export default function ReportDetails() {
                 <a
                   href={report.pdf_url}
                   download
-                  className="flex items-center gap-2 bg-gradient-to-l from-red-600 to-purple-600 text-white font-semibold py-2 px-4 rounded-lg hover:shadow-lg transition-all"
+                  className="flex items-center gap-2 bg-gradient-to-l from-blue-600 to-purple-600 text-white font-semibold py-2 px-4 rounded-lg hover:shadow-lg transition-all"
                 >
                   <Download size={18} />
                   تحميل

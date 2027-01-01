@@ -17,7 +17,7 @@
 import { Capacitor } from "@capacitor/core";
 
 function resolveApiBaseUrl(): string {
-  const productionBaseUrl = "https://mon-shm.netlify.app";
+  const productionBaseUrl = "";
   const configured = (import.meta.env.VITE_API_BASE_URL || productionBaseUrl).trim().replace(/\/+$/, "");
 
   if (Capacitor.isNativePlatform()) {
@@ -33,8 +33,8 @@ function resolveApiBaseUrl(): string {
   }
 
   // Web preview and production: use the same origin the app is being
-  // served from, so every Netlify/Builder deployment (mon-shm,
-  // app-membre, previews, etc.) talks to its own API instead of always
+  // served from, so every Netlify/Builder deployment (previews
+  // included) talks to its own API instead of always
   // hitting the hardcoded productionBaseUrl.
   if (typeof window !== "undefined" && window.location?.origin) {
     return window.location.origin;

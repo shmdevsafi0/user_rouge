@@ -40,7 +40,7 @@ import { consumeRegistrationPin, issueRegistrationPin } from "./registrationPin"
   
   /**
    * Register a new user
-   * Inserts user data into Supabase users table
+   * Inserts user data into Supabase pending_registrations_bleu table
    */
   export const handleGetRegistrationOptions: RequestHandler = async (_req, res) => {
     try {
@@ -50,7 +50,7 @@ import { consumeRegistrationPin, issueRegistrationPin } from "./registrationPin"
         { data: roles, error: rolesError },
         { data: highPatrolRoles, error: highPatrolRolesError },
       ] = await Promise.all([
-        adminClient.from("patrols").select("id, name").order("name"),
+        adminClient.from("patrols_bleu").select("id, name").order("name"),
         adminClient.from("roles").select("id, name").order("name"),
         adminClient.from("high_patrol_roles").select("id, name").order("name"),
       ]);
@@ -72,8 +72,8 @@ const EMAIL_ALREADY_USED_MESSAGE = "هذا البريد الإلكتروني م�
 
 const isEmailAlreadyUsed = async (adminClient: SupabaseClient, email: string) => {
   const [user, pending] = await Promise.all([
-    adminClient.from("users").select("id").eq("email", email).maybeSingle(),
-    adminClient.from("pending_registrations").select("id").eq("email", email).maybeSingle(),
+    adminClient.from("users_achbal").select("id").eq("email", email).maybeSingle(),
+    adminClient.from("pending_registrations_bleu").select("id").eq("email", email).maybeSingle(),
   ]);
   if (user.error) throw user.error;
   if (pending.error) throw pending.error;
@@ -135,7 +135,7 @@ export const handleRegister: RequestHandler = async (req, res) => {
         return res.status(400).json({ error: "Missing required fields" });
       }
   
-      // Validate age (12-20 years)
+      // Validate age (4-13 years)
       const birth = new Date(birth_date);
       if (isNaN(birth.getTime()) || birth > new Date()) {
         return res.status(400).json({ error: "Invalid birth date" });
@@ -148,10 +148,10 @@ export const handleRegister: RequestHandler = async (req, res) => {
       ) {
         memberAge--;
       }
-      if (memberAge < 12 || memberAge > 20) {
+      if (memberAge < 4 || memberAge > 13) {
         return res
           .status(400)
-          .json({ error: "L'âge doit être compris entre 12 et 20 ans" });
+          .json({ error: "L'âge doit être compris entre 4 et 13 ans" });
       }
   
       const adminClient = getSupabaseAdminClient();
@@ -200,19 +200,19 @@ export const handleRegister: RequestHandler = async (req, res) => {
       });
   
       // Inscription = compte réellement créé, mais sur une table d'attente
-      // séparée (pending_registrations), jamais directement dans "users".
-      // La connexion (handleLogin) ne lit que "users", donc une demande en
+      // séparée (pending_registrations_bleu), jamais directement dans "users_achbal".
+      // La connexion (handleLogin) ne lit que "users_achbal", donc une demande en
       // attente ne peut déjà pas se connecter -- aucune garde supplémentaire
       // n'est nécessaire pour ça.
       let registrationResult = await adminClient
-        .from("pending_registrations")
+        .from("pending_registrations_bleu")
         .insert([buildRow()])
         .select()
         .single();
   
       for (let attempt = 1; attempt < 10 && isGeneratedIdConflict(registrationResult.error); attempt++) {
         registrationResult = await adminClient
-          .from("pending_registrations")
+          .from("pending_registrations_bleu")
           .insert([buildRow()])
           .select()
           .single();
@@ -256,7 +256,7 @@ export const handleRegister: RequestHandler = async (req, res) => {
   
   /**
    * Login user
-   * Validates first_name, last_name, generated_id or UUID, and password against Supabase users table
+   * Validates first_name, last_name, generated_id or UUID, and password against Supabase users_achbal table
    */
   export const handleLogin: RequestHandler = async (req, res) => {
     try {
@@ -274,7 +274,7 @@ export const handleRegister: RequestHandler = async (req, res) => {
   
       // Compare normalized values so legacy rows containing accidental spaces remain usable.
       const { data: candidates, error } = await getSupabaseAdminClient()
-        .from("users")
+        .from("users_achbal")
         .select("id, generated_id, first_name, last_name, user_phone, email, gender, password, payment_completed, documents_completed");
   
       const data = candidates?.find((candidate) =>
@@ -304,7 +304,7 @@ export const handleRegister: RequestHandler = async (req, res) => {
   
       if (!isHashedPassword) {
         await getSupabaseAdminClient()
-          .from("users")
+          .from("users_achbal")
           .update({ password: await bcrypt.hash(password, 12) })
           .eq("id", data.id);
       }
@@ -347,7 +347,7 @@ export const handleRegister: RequestHandler = async (req, res) => {
    * Returns logged-in user's full data (bypasses Supabase RLS via the admin
    * client -- this app authenticates with its own bcrypt+JWT system, not
    * Supabase Auth, so auth.uid() is never set and any RLS policy relying on
-   * it would silently block every client-side read of the users table).
+   * it would silently block every client-side read of the users_achbal table).
    */
   export const handleGetProfile: RequestHandler = async (req, res) => {
     try {
@@ -362,7 +362,7 @@ export const handleRegister: RequestHandler = async (req, res) => {
       const adminClient = getSupabaseAdminClient();
   
       const { data, error } = await adminClient
-        .from("users")
+        .from("users_achbal")
         .select("*")
         .eq("id", requesterId)
         .maybeSingle();
@@ -381,7 +381,7 @@ export const handleRegister: RequestHandler = async (req, res) => {
   
       if (data.patrol_id) {
         const { data: patrolData } = await adminClient
-          .from("patrols")
+          .from("patrols_bleu")
           .select("id, name")
           .eq("id", data.patrol_id)
           .single();

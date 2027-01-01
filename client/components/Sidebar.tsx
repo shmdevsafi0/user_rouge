@@ -27,7 +27,7 @@
       { label: "العضوية", icon: IdCard, path: "/membership", color: "text-pink-600" },
       { label: "قانون الكشاف", icon: ShieldCheck, path: "/scout-law", color: "text-violet-600" },
       { label: "أناشيد", icon: Music, path: "/anachid", color: "text-indigo-600" },
-      { label: "التقارير", icon: FileText, path: "/reports", color: "text-red-600" },
+      { label: "التقارير", icon: FileText, path: "/reports", color: "text-blue-600" },
       { label: "حصص", icon: Users, path: "/sessions", color: "text-purple-600" },
       { label: "الحضور", icon: ClipboardCheck, path: "/attendance", color: "text-emerald-600" },
       { label: "مساحة التخزين", icon: DatabaseZap, path: "/sync-cache", color: "text-slate-600" },

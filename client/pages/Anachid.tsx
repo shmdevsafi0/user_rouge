@@ -391,7 +391,7 @@ function downloadSongPdf(song: Song) {
   printWindow.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${escapeHtml(song.title)} - SHM</title><style>
     @page { size: A4; margin: 0; }
     * { box-sizing: border-box; } body { margin:0; color:#29213d; font-family:Tahoma,Arial,sans-serif; display:flex; flex-direction:column; min-height:100vh; }
-    header.app-header { background:linear-gradient(to left, #dc2626, #6b3fa0); color:#fff; padding:16px; text-align:center; }
+    header.app-header { background:linear-gradient(to left, #2563eb, #6b3fa0); color:#fff; padding:16px; text-align:center; }
     header.app-header .brand { display:inline-flex; align-items:center; gap:12px; }
     header.app-header img { width:48px; height:48px; }
     header.app-header h1 { font-size:18px; margin:0; }

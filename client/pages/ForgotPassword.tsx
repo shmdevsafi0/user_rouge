@@ -129,7 +129,7 @@ export default function ForgotPassword() {
               <label className="block text-sm font-bold text-gray-700">المعرف (ID)<input type="text" value={identity.generatedId} onChange={(e) => updateIdentity("generatedId", e.target.value)} required dir="ltr" className="w-full px-4 py-2 border border-gray-300 rounded-lg" /></label>
               <label className="block text-sm font-bold text-gray-700">UUID للتأكيد<input type="text" value={identity.uuid} onChange={(e) => updateIdentity("uuid", e.target.value)} required dir="ltr" className="w-full px-4 py-2 border border-gray-300 rounded-lg" /></label>
               {error && <p className="text-red-600 text-sm text-center">{error}</p>}
-              <button type="submit" disabled={loading} className="w-full bg-gradient-to-l from-red-600 to-purple-600 text-white font-bold py-3 px-6 rounded-lg disabled:opacity-50">{loading ? "جاري الإرسال..." : "إرسال رمز التحقق"}</button>
+              <button type="submit" disabled={loading} className="w-full bg-gradient-to-l from-blue-600 to-purple-600 text-white font-bold py-3 px-6 rounded-lg disabled:opacity-50">{loading ? "جاري الإرسال..." : "إرسال رمز التحقق"}</button>
             </form>
           )}
 
@@ -137,7 +137,7 @@ export default function ForgotPassword() {
             <form onSubmit={confirmPin} className="space-y-4">
               <label className="block text-sm font-bold text-gray-700">رمز التحقق (6 أرقام)<input type="text" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} required dir="ltr" className="w-full px-4 py-2 border border-gray-300 rounded-lg text-center tracking-[0.5em]" /></label>
               {error && <p className="text-red-600 text-sm text-center">{error}</p>}
-              <button type="submit" disabled={loading} className="w-full bg-gradient-to-l from-red-600 to-purple-600 text-white font-bold py-3 px-6 rounded-lg disabled:opacity-50">{loading ? "جاري التحقق..." : "تأكيد الرمز"}</button>
+              <button type="submit" disabled={loading} className="w-full bg-gradient-to-l from-blue-600 to-purple-600 text-white font-bold py-3 px-6 rounded-lg disabled:opacity-50">{loading ? "جاري التحقق..." : "تأكيد الرمز"}</button>
             </form>
           )}
 
@@ -146,7 +146,7 @@ export default function ForgotPassword() {
               <label className="block text-sm font-bold text-gray-700">كلمة المرور الجديدة<input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required minLength={6} className="w-full px-4 py-2 border border-gray-300 rounded-lg" /></label>
               <label className="block text-sm font-bold text-gray-700">تأكيد كلمة المرور<input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={6} className="w-full px-4 py-2 border border-gray-300 rounded-lg" /></label>
               {error && <p className="text-red-600 text-sm text-center">{error}</p>}
-              <button type="submit" disabled={loading} className="w-full bg-gradient-to-l from-red-600 to-purple-600 text-white font-bold py-3 px-6 rounded-lg disabled:opacity-50">{loading ? "جاري التحديث..." : "تحديث كلمة المرور"}</button>
+              <button type="submit" disabled={loading} className="w-full bg-gradient-to-l from-blue-600 to-purple-600 text-white font-bold py-3 px-6 rounded-lg disabled:opacity-50">{loading ? "جاري التحديث..." : "تحديث كلمة المرور"}</button>
             </form>
           )}
 

@@ -179,10 +179,10 @@ export default function AddReport() {
     <Layout currentPage="reports">
       <div className="mx-auto max-w-4xl pb-12" dir="rtl">
         <header className="overflow-hidden rounded-3xl bg-white shadow-xl ring-1 ring-purple-100">
-          <div className="h-2 bg-gradient-to-l from-red-600 via-purple-600 to-red-500" />
+          <div className="h-2 bg-gradient-to-l from-blue-600 via-purple-600 to-blue-500" />
           <div className="flex items-center justify-between gap-4 px-5 py-6 sm:px-8">
             <div className="flex items-center gap-3">
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-red-600 to-purple-700 text-center text-sm font-black leading-tight text-white shadow-lg">
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-purple-700 text-center text-sm font-black leading-tight text-white shadow-lg">
                 SHM
               </div>
               <div>
@@ -206,7 +206,7 @@ export default function AddReport() {
               الكشفية الحسنية المغربية
             </h1>
             <p className="mt-2 text-lg font-bold text-purple-700">فوج عمر الفاروق - مجموعة الأمل</p>
-            <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-l from-red-50 to-purple-50 px-5 py-2 text-lg font-bold text-gray-800">
+            <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-l from-blue-50 to-purple-50 px-5 py-2 text-lg font-bold text-gray-800">
               <span>تقرير يومي - مخيم الصيف 2026</span>
             </div>
           </div>
@@ -303,7 +303,7 @@ export default function AddReport() {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-red-600 to-purple-700 px-8 py-3 font-black text-white shadow-lg transition hover:from-red-700 hover:to-purple-800 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-blue-600 to-purple-700 px-8 py-3 font-black text-white shadow-lg transition hover:from-blue-700 hover:to-purple-800 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Save className="h-5 w-5" aria-hidden="true" />
               {loading ? "جاري الحفظ..." : "حفظ التقرير"}

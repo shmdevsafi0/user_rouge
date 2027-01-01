@@ -49,7 +49,7 @@ import type { RequestHandler } from "express";
   export const handleGetReports: RequestHandler = async (_req, res) => {
     try {
       const { data, error } = await getSupabaseAdminClient()
-        .from("reports")
+        .from("reports_achbal+baraim")
         .select(
           "id, title, location, time, objective, participants_boys, participants_girls, leaders_count, category, beneficiary, description_reformulated, pdf_url, created_at",
         )
@@ -72,7 +72,7 @@ import type { RequestHandler } from "express";
     try {
       const { id } = req.params;
       const { data, error } = await getSupabaseAdminClient()
-        .from("reports")
+        .from("reports_achbal+baraim")
         .select("*")
         .eq("id", id)
         .maybeSingle();

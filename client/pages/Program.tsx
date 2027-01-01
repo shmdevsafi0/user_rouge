@@ -47,7 +47,7 @@ export default function Program() {
   return (
     <Layout currentPage="program">
       <div className="mb-12">
-        <h1 className="text-3xl md:text-4xl font-bold bg-gradient-to-l from-red-600 to-purple-600 bg-clip-text text-transparent mb-2">
+        <h1 className="text-3xl md:text-4xl font-bold bg-gradient-to-l from-blue-600 to-purple-600 bg-clip-text text-transparent mb-2">
           البرنامج
         </h1>
         <p className="text-gray-600">
@@ -70,10 +70,10 @@ export default function Program() {
           {programs.map((program) => (
             <div
               key={program.id}
-              className="bg-white rounded-lg shadow-md overflow-hidden border-t-4 border-gradient-to-r from-red-600 to-purple-600 hover:shadow-xl hover:-translate-y-1 transition-all cursor-pointer group"
+              className="bg-white rounded-lg shadow-md overflow-hidden border-t-4 border-gradient-to-r from-blue-600 to-purple-600 hover:shadow-xl hover:-translate-y-1 transition-all cursor-pointer group"
             >
               {/* Image */}
-              <div className="relative h-48 bg-gradient-to-br from-purple-200 to-red-200 overflow-hidden">
+              <div className="relative h-48 bg-gradient-to-br from-purple-200 to-blue-200 overflow-hidden">
                 {program.image_url ? (
                   <img
                     src={program.image_url}
@@ -128,7 +128,7 @@ export default function Program() {
                 {/* CTA Button */}
                 <Link
                   to={`#program-${program.id}`}
-                  className="w-full inline-block text-center bg-gradient-to-l from-red-600 to-purple-600 hover:from-red-700 hover:to-purple-700 text-white font-bold py-2 rounded-lg transition-all"
+                  className="w-full inline-block text-center bg-gradient-to-l from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold py-2 rounded-lg transition-all"
                 >
                   معرفة المزيد
                 </Link>

@@ -82,7 +82,7 @@ export default function IdeasBox() {
       <main className="max-w-4xl mx-auto px-4 py-12">
         {/* Header */}
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold bg-gradient-to-l from-red-600 to-purple-600 bg-clip-text text-transparent mb-3">
+          <h1 className="text-4xl font-bold bg-gradient-to-l from-blue-600 to-purple-600 bg-clip-text text-transparent mb-3">
             صندوق الأفكار
           </h1>
           <p className="text-gray-600 text-lg">شارك أفكارك واقتراحاتك معنا</p>
@@ -152,7 +152,7 @@ export default function IdeasBox() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-gradient-to-l from-red-600 to-purple-600 hover:from-red-700 hover:to-purple-700 text-white font-bold py-3 rounded-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full bg-gradient-to-l from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold py-3 rounded-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50"
             >
               <Send size={20} />
               {loading ? "جاري الإرسال..." : "إرسال الفكرة"}

@@ -86,7 +86,7 @@ export default function Ideas() {
   return (
     <Layout currentPage="ideas">
       <div className="mb-12">
-        <h1 className="text-3xl md:text-4xl font-bold bg-gradient-to-l from-red-600 to-purple-600 bg-clip-text text-transparent mb-2">
+        <h1 className="text-3xl md:text-4xl font-bold bg-gradient-to-l from-blue-600 to-purple-600 bg-clip-text text-transparent mb-2">
           صندوق الأفكار
         </h1>
         <p className="text-gray-600">
@@ -122,7 +122,7 @@ export default function Ideas() {
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow-md p-6 border-t-4 border-gradient-to-r from-red-600 to-purple-600">
+          <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow-md p-6 border-t-4 border-gradient-to-r from-blue-600 to-purple-600">
             <div className="space-y-6">
               {/* Title */}
               <div>
@@ -220,7 +220,7 @@ export default function Ideas() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-gradient-to-l from-red-600 to-purple-600 hover:from-red-700 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-400 text-white font-bold py-3 rounded-lg transition-all flex items-center justify-center gap-2"
+                className="w-full bg-gradient-to-l from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-400 text-white font-bold py-3 rounded-lg transition-all flex items-center justify-center gap-2"
               >
                 {loading ? (
                   <>

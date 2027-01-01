@@ -47,7 +47,7 @@ export const MemberBadge = forwardRef<HTMLDivElement, MemberBadgeProps>(
             left: 0,
             right: 0,
             height: "18px",
-            background: "repeating-linear-gradient(135deg, #166534 0 16px, #b91c1c 16px 32px, #d4a72c 32px 48px)",
+            background: "repeating-linear-gradient(135deg, #166534 0 16px, #1d4ed8 16px 32px, #d4a72c 32px 48px)",
           }}
         />
 
@@ -69,7 +69,7 @@ export const MemberBadge = forwardRef<HTMLDivElement, MemberBadgeProps>(
               width: "94px",
               height: "94px",
               borderRadius: "50%",
-              border: "4px solid #b91c1c",
+              border: "4px solid #1d4ed8",
               background: "#fff7ed",
               color: "#166534",
               display: "flex",

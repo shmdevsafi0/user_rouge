@@ -95,7 +95,7 @@ export default function Attendance() {
     <Layout>
       <div className="space-y-6" dir="rtl">
         <header className="text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-scout-purple to-red-600 text-white shadow-lg">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-scout-purple to-blue-600 text-white shadow-lg">
             <ClipboardCheck size={28} />
           </div>
           <h1 className="text-3xl font-bold text-gray-800">الحضور</h1>

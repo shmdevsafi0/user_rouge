@@ -125,8 +125,8 @@ export default function Register() {
       newErrors.birthDate = "تاريخ الميلاد مطلوب";
     } else {
       const age = calculateAge(formData.birthDate);
-      if (age === null || age < 12 || age > 20) {
-        newErrors.birthDate = "العمر يجب أن يكون بين 12 و 20 سنة";
+      if (age === null || age < 4 || age > 13) {
+        newErrors.birthDate = "العمر يجب أن يكون بين 4 و 13 سنة";
       }
     }
     if (!formData.gender) {
@@ -323,7 +323,7 @@ export default function Register() {
         <div className="max-w-2xl mx-auto">
           {/* Registration Header */}
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold bg-gradient-to-l from-red-600 to-purple-600 bg-clip-text text-transparent mb-2">
+            <h1 className="text-3xl font-bold bg-gradient-to-l from-blue-600 to-purple-600 bg-clip-text text-transparent mb-2">
               إنشاء حساب جديد
             </h1>
             <p className="text-gray-600 mb-4">
@@ -336,7 +336,7 @@ export default function Register() {
                 <div
                   key={s}
                   className={`h-2 flex-1 rounded-full transition-all ${
-                    s <= step ? "bg-gradient-to-r from-red-600 to-purple-600" : "bg-gray-300"
+                    s <= step ? "bg-gradient-to-r from-blue-600 to-purple-600" : "bg-gray-300"
                   }`}
                 />
               ))}
@@ -347,7 +347,7 @@ export default function Register() {
           <form onSubmit={step === 5 ? handleSubmit : (e) => e.preventDefault()}>
             {/* Step 1: Basic Info */}
             {step === 1 && (
-              <div className="bg-white rounded-lg shadow-md p-6 space-y-4 border-t-4 border-gradient-to-r from-red-600 to-purple-600">
+              <div className="bg-white rounded-lg shadow-md p-6 space-y-4 border-t-4 border-gradient-to-r from-blue-600 to-purple-600">
                 <h2 className="text-xl font-bold text-gray-800 mb-4">المعلومات الشخصية</h2>
                 
                 <div>
@@ -435,7 +435,7 @@ export default function Register() {
                 <button
                   type="button"
                   onClick={handleNextStep}
-                  className="w-full bg-gradient-to-l from-red-600 to-purple-600 hover:from-red-700 hover:to-purple-700 text-white font-bold py-2 rounded-lg transition-all mt-6"
+                  className="w-full bg-gradient-to-l from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold py-2 rounded-lg transition-all mt-6"
                 >
                   التالي
                 </button>
@@ -444,7 +444,7 @@ export default function Register() {
 
             {/* Step 2: Patrol & Role */}
             {step === 2 && (
-              <div className="bg-white rounded-lg shadow-md p-6 space-y-4 border-t-4 border-gradient-to-r from-red-600 to-purple-600">
+              <div className="bg-white rounded-lg shadow-md p-6 space-y-4 border-t-4 border-gradient-to-r from-blue-600 to-purple-600">
                 <h2 className="text-xl font-bold text-gray-800 mb-4">الانتساب للكشفية</h2>
                 
                 <div>
@@ -549,7 +549,7 @@ export default function Register() {
                   <button
                     type="button"
                     onClick={handleNextStep}
-                    className="flex-1 bg-gradient-to-l from-red-600 to-purple-600 hover:from-red-700 hover:to-purple-700 text-white font-bold py-2 rounded-lg transition-all"
+                    className="flex-1 bg-gradient-to-l from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold py-2 rounded-lg transition-all"
                   >
                     التالي
                   </button>
@@ -559,7 +559,7 @@ export default function Register() {
 
             {/* Step 3: Contact Info */}
             {step === 3 && (
-              <div className="bg-white rounded-lg shadow-md p-6 space-y-4 border-t-4 border-gradient-to-r from-red-600 to-purple-600">
+              <div className="bg-white rounded-lg shadow-md p-6 space-y-4 border-t-4 border-gradient-to-r from-blue-600 to-purple-600">
                 <h2 className="text-xl font-bold text-gray-800 mb-4">معلومات الاتصال</h2>
 
                 <div>
@@ -627,7 +627,7 @@ export default function Register() {
                   <button
                     type="button"
                     onClick={handleNextStep}
-                    className="flex-1 bg-gradient-to-l from-red-600 to-purple-600 hover:from-red-700 hover:to-purple-700 text-white font-bold py-2 rounded-lg transition-all"
+                    className="flex-1 bg-gradient-to-l from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold py-2 rounded-lg transition-all"
                   >
                     التالي
                   </button>
@@ -637,7 +637,7 @@ export default function Register() {
 
             {/* Step 4: Additional Info + Security */}
             {step === 4 && (
-              <div className="bg-white rounded-lg shadow-md p-6 space-y-4 border-t-4 border-gradient-to-r from-red-600 to-purple-600">
+              <div className="bg-white rounded-lg shadow-md p-6 space-y-4 border-t-4 border-gradient-to-r from-blue-600 to-purple-600">
                 <h2 className="text-xl font-bold text-gray-800 mb-4">معلومات إضافية وأمان الحساب</h2>
 
                 <div>
@@ -696,7 +696,7 @@ export default function Register() {
                     type="button"
                     onClick={handleSendPin}
                     disabled={isSubmitting}
-                    className="flex-1 bg-gradient-to-l from-red-600 to-purple-600 hover:from-red-700 hover:to-purple-700 text-white font-bold py-2 rounded-lg transition-all disabled:opacity-60"
+                    className="flex-1 bg-gradient-to-l from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold py-2 rounded-lg transition-all disabled:opacity-60"
                   >
                     التالي
                   </button>
@@ -706,7 +706,7 @@ export default function Register() {
 
             {/* Step 5: Email PIN confirmation */}
             {step === 5 && (
-              <div className="bg-white rounded-lg shadow-md p-6 space-y-6 border-t-4 border-gradient-to-r from-red-600 to-purple-600">
+              <div className="bg-white rounded-lg shadow-md p-6 space-y-6 border-t-4 border-gradient-to-r from-blue-600 to-purple-600">
                 <div className="text-center space-y-2">
                   <h2 className="text-xl font-bold text-gray-800">تأكيد البريد الإلكتروني</h2>
                   <p className="text-sm text-gray-600">
@@ -744,7 +744,7 @@ export default function Register() {
                   <button
                     type="submit"
                     disabled={isSubmitting || pinCode.length !== 6}
-                    className="flex-1 bg-gradient-to-l from-red-600 to-purple-600 hover:from-red-700 hover:to-purple-700 text-white font-bold py-2 rounded-lg transition-all disabled:opacity-60"
+                    className="flex-1 bg-gradient-to-l from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold py-2 rounded-lg transition-all disabled:opacity-60"
                   >
                     إرسال الطلب
                   </button>

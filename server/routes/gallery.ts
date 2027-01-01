@@ -76,7 +76,7 @@ export const handleUploadMedia: RequestHandler = async (req, res) => {
     await ensureBucket(admin);
 
     const { data: member, error: memberError } = await admin
-      .from("users")
+      .from("users_achbal")
       .select("first_name, last_name")
       .eq("id", userId)
       .maybeSingle();

@@ -80,7 +80,7 @@ export default function Sessions() {
             </div>
           </div>
         ) : sessions.length === 0 ? (
-          <div className="bg-white rounded-lg shadow-md p-8 text-center" style={{ borderRight: "4px solid #dc2626" }}>
+          <div className="bg-white rounded-lg shadow-md p-8 text-center" style={{ borderRight: "4px solid #2563eb" }}>
             <p className="text-gray-500 text-lg mb-4">لا توجد حصص مسجلة</p>
             <p className="text-gray-400 text-sm">ستظهر الحصص الجديدة هنا</p>
           </div>
@@ -90,7 +90,7 @@ export default function Sessions() {
               <div
                 key={session.id}
                 className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow"
-                style={{ borderRight: "4px solid #dc2626" }}
+                style={{ borderRight: "4px solid #2563eb" }}
               >
                 <div className="p-6">
                   {/* Header */}

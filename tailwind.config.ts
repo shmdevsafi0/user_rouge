@@ -58,7 +58,7 @@ export default {
           ring: "hsl(var(--sidebar-ring))",
         },
         scout: {
-          red: "hsl(var(--scout-red))",
+          blue: "hsl(var(--scout-blue))",
           purple: "hsl(var(--scout-purple))",
           cream: "hsl(var(--scout-cream))",
         },

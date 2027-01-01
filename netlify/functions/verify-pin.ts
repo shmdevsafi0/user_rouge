@@ -9,7 +9,7 @@ export const handler = async (event: {
   path?: string;
 }) => {
   const headers = event.headers || {};
-  const host = headers.host || "mon-shm.netlify.app";
+  const host = headers.host || "localhost";
   const body = event.body && event.isBase64Encoded ? Buffer.from(event.body, "base64").toString("utf8") : event.body || "";
   const request = new Request(`https://${host}${event.path || "/api/verify-pin"}`, {
     method: event.httpMethod || "POST",
