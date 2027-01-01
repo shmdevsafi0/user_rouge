@@ -7,9 +7,14 @@ export default function Header() {
       <div className="max-w-4xl mx-auto flex items-center justify-center">
         <div className="flex items-center gap-3 text-center">
           <img
-            src="https://cdn.builder.io/api/v1/image/assets%2F1f75f54747b54e29825eb23fdf70cfc1%2Fa8caeb8f3ae14cfe9ddb9534cad38297?format=webp&width=800&height=1200"
+            src="https://cdn.builder.io/api/v1/image/assets%2F28af4110aa814f0e9c3a7b5a2ad2c53f%2Ff4f16b2adf394749bbecde642405bc20?format=webp&width=800&height=1200"
             alt="شعار الكشفية الحسنية المغربية"
-            className="w-12 h-12 flex-shrink-0"
+            className="h-12 w-auto flex-shrink-0 rounded bg-white p-1"
+          />
+          <img
+            src="https://cdn.builder.io/api/v1/image/assets%2F28af4110aa814f0e9c3a7b5a2ad2c53f%2F6799c560022143818ba2af8991d754a9?format=webp&width=800&height=1200"
+            alt="شعار الكشافة المرشدات"
+            className="w-12 h-12 flex-shrink-0 rounded bg-white p-1"
           />
           <div className="text-right">
             <h1 className="text-lg md:text-xl font-bold text-white">
