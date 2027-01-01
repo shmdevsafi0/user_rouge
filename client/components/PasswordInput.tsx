@@ -43,14 +43,14 @@ export default function PasswordInput({
           placeholder={placeholder}
           minLength={minLength}
           required={required}
-          className={`w-full px-4 py-2 pr-10 border rounded-lg focus:outline-none focus:ring-2 focus:ring-scout-purple ${
+          className={`w-full px-4 py-2 pr-10 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-600 ${
             error ? "border-red-500" : "border-gray-300"
           } ${className}`}
         />
         <button
           type="button"
           onClick={() => setShowPassword(!showPassword)}
-          className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-scout-purple transition-colors"
+          className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-green-700 transition-colors"
           tabIndex={-1}
         >
           {showPassword ? (

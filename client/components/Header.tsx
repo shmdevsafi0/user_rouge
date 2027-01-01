@@ -1,7 +1,7 @@
 export default function Header() {
   return (
     <header
-      className="bg-gradient-to-l from-red-600 to-purple-600 text-white px-4 py-4 sticky top-0 z-40 shadow-lg"
+      className="bg-gradient-to-l from-green-700 to-green-500 text-white px-4 py-4 sticky top-0 z-40 shadow-lg"
       dir="rtl"
     >
       <div className="max-w-4xl mx-auto flex items-center justify-center">
@@ -15,7 +15,7 @@ export default function Header() {
             <h1 className="text-lg md:text-xl font-bold text-white">
               الكشفية الحسنية المغربية
             </h1>
-            <p className="text-xs md:text-sm text-red-100">بوابة الأعضاء</p>
+            <p className="text-xs md:text-sm text-green-100">بوابة الأعضاء</p>
           </div>
         </div>
       </div>
