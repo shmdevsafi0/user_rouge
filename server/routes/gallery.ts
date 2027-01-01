@@ -1,6 +1,7 @@
 import { RequestHandler } from "express";
 import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
+import { TABLES } from "../config/tables";
 
 /**
  * Galerie multimédia partagée entre membres et chefs (comme un mini fil
@@ -76,7 +77,7 @@ export const handleUploadMedia: RequestHandler = async (req, res) => {
     await ensureBucket(admin);
 
     const { data: member, error: memberError } = await admin
-      .from("users")
+      .from(TABLES.users)
       .select("first_name, last_name")
       .eq("id", userId)
       .maybeSingle();

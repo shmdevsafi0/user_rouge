@@ -3,6 +3,7 @@ import nodemailer from "nodemailer";
 import { randomInt } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import type { RequestHandler } from "express";
+import { TABLES } from "../config/tables";
 
 const PIN_TTL_MS = 5 * 60 * 1000;
 
@@ -69,7 +70,7 @@ secure: (process.env.SMTP_SECURE || "").trim() === "true",
                                                                                                                 if (!uuid || !firstName || !lastName || !generatedId) return null;
 
                                                                                                                   const { data: user, error } = await adminClient
-                                                                                                                      .from("users")
+                                                                                                                      .from(TABLES.users)
                                                                                                                           .select("id, first_name, last_name, generated_id, email")
                                                                                                                               .eq("id", uuid)
                                                                                                                                   .maybeSingle();
@@ -152,7 +153,7 @@ return res.status(500).json({ ok: false, error: "Impossible d’envoyer le code 
                                                                                                                                                                                                                                                                                                                                                                               }
 
                                                                                                                                                                                                                                                                                                                                                                                   const passwordHash = await bcrypt.hash(newPassword, 12);
-                                                                                                                                                                                                                                                                                                                                                                                      const { error: updateError } = await adminClient.from("users").update({ password: passwordHash }).eq("id", user.id);
+                                                                                                                                                                                                                                                                                                                                                                                      const { error: updateError } = await adminClient.from(TABLES.users).update({ password: passwordHash }).eq("id", user.id);
                                                                                                                                                                                                                                                                                                                                                                                           if (updateError) {
                                                                                                                                                                                                                                                                                                                                                                                                 console.error("Erreur mise à jour mot de passe:", updateError);
                                                                                                                                                                                                                                                                                                                                                                                                       return res.status(500).json({ ok: false, error: "Impossible de mettre à jour le mot de passe." });

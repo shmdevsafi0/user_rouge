@@ -6,6 +6,7 @@ import { RequestHandler } from "express";
   import { notifyChefsOfNewRegistration } from "./registrationNotify";
   import { MEMBER_TOKEN_AUDIENCE, type AuthenticatedRequest } from "../middleware/requireAuth";
 import { consumeRegistrationPin, issueRegistrationPin } from "./registrationPin";
+import { ADHESION_MEMBER_TYPE, TABLES } from "../config/tables";
   
   function getSupabaseAdminClient() {
     const supabaseUrl = process.env.SUPABASE_URL || "";
@@ -50,7 +51,7 @@ import { consumeRegistrationPin, issueRegistrationPin } from "./registrationPin"
         { data: roles, error: rolesError },
         { data: highPatrolRoles, error: highPatrolRolesError },
       ] = await Promise.all([
-        adminClient.from("patrols").select("id, name").order("name"),
+        adminClient.from(TABLES.patrols).select("id, name").order("name"),
         adminClient.from("roles").select("id, name").order("name"),
         adminClient.from("high_patrol_roles").select("id, name").order("name"),
       ]);
@@ -72,8 +73,8 @@ const EMAIL_ALREADY_USED_MESSAGE = "هذا البريد الإلكتروني م�
 
 const isEmailAlreadyUsed = async (adminClient: SupabaseClient, email: string) => {
   const [user, pending] = await Promise.all([
-    adminClient.from("users").select("id").eq("email", email).maybeSingle(),
-    adminClient.from("pending_registrations").select("id").eq("email", email).maybeSingle(),
+    adminClient.from(TABLES.users).select("id").eq("email", email).maybeSingle(),
+    adminClient.from(TABLES.pendingRegistrations).select("id").eq("email", email).maybeSingle(),
   ]);
   if (user.error) throw user.error;
   if (pending.error) throw pending.error;
@@ -205,14 +206,14 @@ export const handleRegister: RequestHandler = async (req, res) => {
       // attente ne peut déjà pas se connecter -- aucune garde supplémentaire
       // n'est nécessaire pour ça.
       let registrationResult = await adminClient
-        .from("pending_registrations")
+        .from(TABLES.pendingRegistrations)
         .insert([buildRow()])
         .select()
         .single();
   
       for (let attempt = 1; attempt < 10 && isGeneratedIdConflict(registrationResult.error); attempt++) {
         registrationResult = await adminClient
-          .from("pending_registrations")
+          .from(TABLES.pendingRegistrations)
           .insert([buildRow()])
           .select()
           .single();
@@ -274,7 +275,7 @@ export const handleRegister: RequestHandler = async (req, res) => {
   
       // Compare normalized values so legacy rows containing accidental spaces remain usable.
       const { data: candidates, error } = await getSupabaseAdminClient()
-        .from("users")
+        .from(TABLES.users)
         .select("id, generated_id, first_name, last_name, user_phone, email, gender, password, payment_completed, documents_completed");
   
       const data = candidates?.find((candidate) =>
@@ -304,7 +305,7 @@ export const handleRegister: RequestHandler = async (req, res) => {
   
       if (!isHashedPassword) {
         await getSupabaseAdminClient()
-          .from("users")
+          .from(TABLES.users)
           .update({ password: await bcrypt.hash(password, 12) })
           .eq("id", data.id);
       }
@@ -350,7 +351,7 @@ export const handleRegister: RequestHandler = async (req, res) => {
       const { data, error } = await adminClient
         .from("adhesions")
         .select("paiement_effectue, papiers_fournis")
-        .eq("member_type", "users")
+        .eq("member_type", ADHESION_MEMBER_TYPE)
         .eq("member_id", requesterId)
         .maybeSingle();
 
@@ -388,7 +389,7 @@ export const handleRegister: RequestHandler = async (req, res) => {
       const adminClient = getSupabaseAdminClient();
   
       const { data, error } = await adminClient
-        .from("users")
+        .from(TABLES.users)
         .select("*")
         .eq("id", requesterId)
         .maybeSingle();
@@ -407,7 +408,7 @@ export const handleRegister: RequestHandler = async (req, res) => {
   
       if (data.patrol_id) {
         const { data: patrolData } = await adminClient
-          .from("patrols")
+          .from(TABLES.patrols)
           .select("id, name")
           .eq("id", data.patrol_id)
           .single();
